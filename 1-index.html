@@ -1,0 +1,1714 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0B1026">
+<title>كويز تاج — منصة المعلم للاختبارات والألعاب الصفية</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;500;600;700;800;900&family=Cairo:wght@400;600;700;900&family=Amiri:wght@400;700&family=El+Messiri:wght@500;600;700&family=Aref+Ruqaa:wght@400;700&family=Lalezar&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0B1026; --bg2:#111833; --card:#1A2348; --card2:#212C58; --line:#2A3566;
+  --text:#F2F5FF; --muted:#9AA5D6; --dim:#6B76AC;
+  --gold:#F59E0B; --orange:#F97316; --teal:#14B8A6; --violet:#8B5CF6;
+  --green:#10B981; --red:#EF4444; --blue:#3B82F6; --pink:#EC4899;
+  --grad-gold:linear-gradient(135deg,#F59E0B,#F97316);
+  --grad-teal:linear-gradient(135deg,#14B8A6,#0D9488);
+  --grad-violet:linear-gradient(135deg,#8B5CF6,#6D28D9);
+  --grad-blue:linear-gradient(135deg,#3B82F6,#1D4ED8);
+  --grad-green:linear-gradient(135deg,#10B981,#059669);
+  --grad-red:linear-gradient(135deg,#EF4444,#B91C1C);
+  --grad-pink:linear-gradient(135deg,#EC4899,#BE185D);
+  --radius:22px; --font-scale:1;
+  --shadow:0 10px 30px rgba(0,0,0,.35);
+}
+[data-theme="royal"]{ --bg:#160B26; --bg2:#221238; --card:#2B1A4E; --card2:#352266; --line:#46307A; --muted:#B9A5E6; --dim:#8A76BC; }
+[data-theme="oasis"]{ --bg:#06231F; --bg2:#0B322D; --card:#123F39; --card2:#1A4F47; --line:#276A60; --muted:#9FD6CC; --dim:#6AA79D; }
+[data-theme="light"]{ --bg:#F3F5FB; --bg2:#FFFFFF; --card:#FFFFFF; --card2:#F6F8FF; --line:#E2E7F5; --text:#16204A; --muted:#4A5578; --dim:#7A84A8; --shadow:0 8px 24px rgba(20,30,80,.10); }
+*{box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent}
+html{font-size:calc(16px * var(--font-scale))}
+body{
+  font-family:"Noto Kufi Arabic","Cairo",system-ui,sans-serif;
+  background:var(--bg); color:var(--text); min-height:100vh; line-height:1.6;
+}
+body[data-font="cairo"]{font-family:"Cairo",sans-serif}
+body[data-font="amiri"]{font-family:"Amiri",serif}
+body[data-font="messiri"]{font-family:"El Messiri",sans-serif}
+button{font-family:inherit; cursor:pointer; border:none; background:none; color:inherit}
+input,select,textarea{font-family:inherit; color:inherit}
+h1,h2,h3{line-height:1.35}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:var(--line); border-radius:8px}
+
+/* ===== layout ===== */
+#app{display:grid; grid-template-columns:264px minmax(0,1fr); min-height:100vh}
+.sidebar{
+  grid-column:1; background:var(--bg2); border-inline-start:1px solid var(--line);
+  padding:26px 18px; display:flex; flex-direction:column; gap:6px;
+  position:sticky; top:0; height:100vh; overflow-y:auto;
+}
+.main{grid-column:2; padding:34px 38px 60px; max-width:1500px; width:100%; margin:0 auto; min-width:0}
+.brand{display:flex; align-items:center; gap:12px; margin-bottom:26px; padding:0 6px}
+.brand .logo{width:52px;height:52px;border-radius:16px;background:var(--grad-gold);display:grid;place-items:center;box-shadow:var(--shadow)}
+.brand .logo svg{width:30px;height:30px}
+.brand h1{font-size:1.35rem; font-weight:800}
+.brand small{color:var(--muted); font-size:.72rem; display:block; font-weight:500}
+.nav-item{
+  display:flex; align-items:center; gap:12px; padding:14px 16px; border-radius:16px;
+  color:var(--muted); font-weight:600; font-size:1rem; text-align:right; width:100%;
+  transition:background .15s,color .15s;
+}
+.nav-item svg{width:22px;height:22px; flex:none}
+.nav-item:hover{background:var(--card)}
+.nav-item.active{background:var(--grad-violet); color:#fff; box-shadow:var(--shadow)}
+.nav-spacer{flex:1}
+.mode-chip{font-size:.75rem; padding:8px 12px; border-radius:12px; background:var(--card); color:var(--muted); text-align:center}
+.mode-chip.student{background:rgba(16,185,129,.15); color:var(--green)}
+
+/* ===== home ===== */
+.page-head{margin-bottom:26px}
+.page-head h2{font-size:2.1rem; font-weight:800}
+.page-head p{color:var(--muted); margin-top:6px; font-size:1.05rem}
+.stats{display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:18px; margin-bottom:28px}
+.stat{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:26px 24px; text-align:center}
+.stat b{display:block; font-size:2.6rem; font-weight:900; line-height:1.1}
+.stat span{color:var(--muted); font-size:.95rem}
+.stat.gold b{color:var(--gold)} .stat.teal b{color:var(--teal)} .stat.violet b{color:var(--violet)} .stat.green b{color:var(--green)}
+.tiles{display:grid; grid-template-columns:repeat(3,1fr); gap:20px}
+.tile{
+  border-radius:26px; padding:34px 28px; min-height:210px; text-align:right;
+  display:flex; flex-direction:column; align-items:flex-start; gap:14px; color:#fff;
+  box-shadow:var(--shadow); transition:transform .15s; position:relative; overflow:hidden;
+}
+.tile:hover{transform:translateY(-4px)}
+.tile .ic{width:64px;height:64px;border-radius:18px;background:rgba(255,255,255,.22);display:grid;place-items:center}
+.tile .ic svg{width:34px;height:34px}
+.tile h3{font-size:1.5rem; font-weight:800}
+.tile p{font-size:.95rem; opacity:.9}
+.tile.gold{background:var(--grad-gold)} .tile.teal{background:var(--grad-teal)} .tile.violet{background:var(--grad-violet)}
+.tile.blue{background:var(--grad-blue)} .tile.green{background:var(--grad-green)} .tile.pink{background:var(--grad-pink)}
+.backup-bar{margin-top:26px; background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:18px 22px; display:flex; align-items:center; gap:16px; flex-wrap:wrap}
+.backup-bar .cloud{color:var(--teal)} .backup-bar .cloud svg{width:26px;height:26px}
+.backup-bar span{color:var(--muted); flex:1; min-width:200px}
+
+/* ===== buttons ===== */
+.btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:10px;
+  min-height:56px; padding:12px 26px; border-radius:16px; font-weight:700; font-size:1.05rem;
+  background:var(--card2); color:var(--text); border:1px solid var(--line); transition:filter .15s, transform .1s;
+}
+.btn:hover{filter:brightness(1.12)} .btn:active{transform:scale(.98)}
+.btn svg{width:22px;height:22px}
+.btn.primary{background:var(--grad-gold); color:#231600; border:none}
+.btn.violet{background:var(--grad-violet); color:#fff; border:none}
+.btn.teal{background:var(--grad-teal); color:#fff; border:none}
+.btn.green{background:var(--grad-green); color:#fff; border:none}
+.btn.red{background:var(--grad-red); color:#fff; border:none}
+.btn.ghost{background:transparent}
+.btn.big{min-height:72px; font-size:1.25rem; border-radius:20px; padding:16px 34px}
+.btn.sm{min-height:44px; padding:8px 16px; font-size:.9rem; border-radius:12px}
+.btn:disabled{opacity:.45; cursor:not-allowed}
+.icon-btn{width:52px;height:52px;border-radius:14px;background:var(--card2);border:1px solid var(--line);display:grid;place-items:center}
+.icon-btn svg{width:24px;height:24px}
+.icon-btn:hover{filter:brightness(1.15)}
+.icon-btn.danger{color:var(--red)}
+
+/* ===== library ===== */
+.toolbar{display:flex; gap:12px; flex-wrap:wrap; align-items:center; margin-bottom:18px}
+.toolbar .spacer{flex:1}
+.search{flex:1; min-width:240px; display:flex; align-items:center; gap:10px; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:0 18px; min-height:56px}
+.search svg{width:22px;height:22px;color:var(--dim)}
+.search input{flex:1; min-width:0; background:none; border:none; outline:none; font-size:1.05rem; color:var(--text)}
+.chips{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px}
+.chip{padding:10px 18px; border-radius:999px; background:var(--card); border:1px solid var(--line); color:var(--muted); font-weight:600; font-size:.92rem}
+.chip.active{background:var(--grad-violet); color:#fff; border-color:transparent}
+.quiz-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr)); gap:18px}
+.qcard{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:22px; display:flex; flex-direction:column; gap:14px; border-top:4px solid var(--gold)}
+.qcard h3{font-size:1.3rem; font-weight:800}
+.qcard .meta{display:flex; gap:8px; flex-wrap:wrap}
+.tag{background:var(--card2); color:var(--muted); border-radius:999px; padding:5px 14px; font-size:.82rem; font-weight:600}
+.qcard .actions{display:flex; gap:10px; margin-top:auto; align-items:center}
+.qcard .actions .grow{flex:1}
+.empty{background:var(--card); border:2px dashed var(--line); border-radius:var(--radius); padding:60px 30px; text-align:center; color:var(--muted)}
+.empty svg{width:64px;height:64px;margin-bottom:14px;color:var(--dim)}
+.empty h3{color:var(--text); margin-bottom:8px; font-size:1.4rem}
+
+/* ===== play / board ===== */
+.play-wrap{grid-column:1/-1; max-width:1700px; width:100%; margin:0 auto; padding:22px 30px}
+.play-top{display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin-bottom:16px}
+.pill{background:var(--card); border:1px solid var(--line); border-radius:999px; padding:10px 20px; font-weight:700; font-size:1.05rem; display:inline-flex; align-items:center; gap:8px}
+.pill svg{width:20px;height:20px}
+.pill.ok{color:var(--green)} .pill.bad{color:var(--red)}
+.timer-chip{font-size:1.5rem; color:var(--gold); min-width:110px; justify-content:center}
+.timer-chip.danger{color:var(--red); animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.55}}
+.progress{height:10px; background:var(--card); border-radius:99px; overflow:hidden; margin-bottom:26px}
+.progress i{display:block; height:100%; background:var(--grad-gold); border-radius:99px; transition:width .3s}
+.qtext{
+  background:var(--card); border:1px solid var(--line); border-radius:26px;
+  padding:44px 40px; font-size:clamp(1.6rem,3.4vw,3.4rem); font-weight:800; line-height:1.7; text-align:center; margin-bottom:26px;
+}
+.qtype-badge{display:inline-block; font-size:.95rem; background:var(--card2); color:var(--muted); border-radius:99px; padding:6px 18px; margin-bottom:12px; font-weight:600}
+.opts{display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-bottom:26px}
+.opt{
+  background:var(--card2); border:2px solid var(--line); border-radius:22px;
+  min-height:130px; padding:24px 28px; font-size:clamp(1.2rem,2vw,2rem); font-weight:700; text-align:right;
+  display:flex; align-items:center; gap:18px; transition:border-color .15s, background .15s;
+}
+.opt .letter{width:52px;height:52px; flex:none; border-radius:50%; background:var(--card); display:grid; place-items:center; font-size:1.4rem; font-weight:800; color:var(--muted)}
+.opt:hover{border-color:var(--violet)}
+.opt.correct{background:rgba(16,185,129,.18); border-color:var(--green)}
+.opt.correct .letter{background:var(--green); color:#fff}
+.opt.wrong{background:rgba(239,68,68,.15); border-color:var(--red)}
+.opt.wrong .letter{background:var(--red); color:#fff}
+.opt.picked{border-color:var(--gold)}
+.opt:disabled{cursor:default}
+.answer-reveal{
+  background:rgba(16,185,129,.12); border:2px solid var(--green); border-radius:22px;
+  padding:30px 34px; font-size:1.7rem; font-weight:800; color:var(--green); text-align:center; margin-bottom:26px;
+}
+.play-controls{display:flex; gap:14px; flex-wrap:wrap; align-items:center; justify-content:center}
+.judge-row{display:flex; gap:16px; justify-content:center; margin-bottom:22px}
+.judge{min-width:220px; min-height:90px; font-size:1.5rem; border-radius:22px}
+.result-hero{text-align:center; padding:60px 20px}
+.result-hero h2{font-size:3rem; margin:18px 0 10px}
+.result-hero p{color:var(--muted); font-size:1.3rem}
+.result-hero .crown{width:110px;height:110px;margin:0 auto;border-radius:32px;background:var(--grad-gold);display:grid;place-items:center;box-shadow:var(--shadow)}
+.result-hero .crown svg{width:64px;height:64px}
+.confetti{position:fixed; inset:0; pointer-events:none; z-index:60}
+
+/* ===== editor ===== */
+.form-card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:26px; margin-bottom:18px}
+.form-card h3{display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+.form-card h3 svg{width:26px; height:26px; flex:none; color:var(--gold)}
+.form-row{display:flex; gap:14px; flex-wrap:wrap; margin-bottom:14px}
+.field{flex:1; min-width:200px; display:flex; flex-direction:column; gap:8px}
+.field label{font-weight:700; color:var(--muted); font-size:.95rem}
+.field input,.field select,.field textarea{
+  background:var(--bg2); border:1px solid var(--line); border-radius:14px;
+  min-height:52px; padding:12px 16px; font-size:1.05rem; outline:none; color:var(--text);
+  width:100%; min-width:0;
+}
+.field textarea{min-height:100px; resize:vertical}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--violet)}
+.qedit{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:22px; margin-bottom:14px}
+.qedit .qhead{display:flex; align-items:center; gap:12px; margin-bottom:12px}
+.qedit .qhead select{min-width:0}
+.qedit .qnum{width:44px;height:44px;border-radius:12px;background:var(--grad-violet);color:#fff;display:grid;place-items:center;font-weight:800;font-size:1.1rem;flex:none}
+.choice-row{display:flex; gap:10px; align-items:center; margin-bottom:8px}
+.choice-row input{flex:1; min-width:0; background:var(--bg2); border:1px solid var(--line); border-radius:12px; min-height:48px; padding:10px 14px; font-size:1rem; outline:none; color:var(--text)}
+.choice-row input:focus{border-color:var(--violet)}
+.radio-dot{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);flex:none;display:grid;place-items:center;cursor:pointer}
+.radio-dot.on{border-color:var(--green);background:var(--green)}
+.radio-dot.on::after{content:"";width:10px;height:10px;border-radius:50%;background:#fff}
+.checkbox-sq{border-radius:8px}
+
+/* ===== games ===== */
+.games-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:20px}
+.gtile{border-radius:24px; padding:30px 24px; min-height:190px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; color:#fff; box-shadow:var(--shadow); transition:transform .15s; text-align:center}
+.gtile:hover{transform:translateY(-4px)}
+.gtile .ic{width:72px;height:72px;border-radius:20px;background:rgba(255,255,255,.2);display:grid;place-items:center}
+.gtile .ic svg{width:40px;height:40px}
+.gtile h3{font-size:1.25rem; font-weight:800}
+.gtile small{opacity:.85; font-size:.85rem}
+.game-stage{max-width:1400px; margin:0 auto}
+.scoreboard{display:flex; gap:18px; justify-content:center; margin-bottom:22px; flex-wrap:wrap}
+.team{background:var(--card); border:2px solid var(--line); border-radius:20px; padding:18px 30px; text-align:center; min-width:180px}
+.team .score{font-size:2.6rem; font-weight:900; line-height:1.1}
+.team.turn{border-color:var(--gold); box-shadow:0 0 0 3px rgba(245,158,11,.25)}
+.team h4{font-size:1.1rem; color:var(--muted); font-weight:700}
+
+/* ===== monthly / certificates ===== */
+.paper{background:#fff; color:#1a1a2e; border-radius:12px; padding:44px 48px; max-width:900px; margin:0 auto 24px}
+.paper h2{text-align:center; font-size:1.6rem; margin-bottom:4px}
+.paper .sub{text-align:center; color:#555; margin-bottom:18px; font-size:.95rem}
+.paper .pq{margin-bottom:20px; page-break-inside:avoid}
+.paper .pq h4{font-size:1.08rem; margin-bottom:8px}
+.paper .pq .pqs{display:inline-block;background:#EEF1FF;color:#3B4AA0;border-radius:99px;padding:2px 12px;font-size:.75rem;font-weight:700;margin-inline-start:8px}
+.paper .pchoices{display:grid; grid-template-columns:1fr 1fr; gap:6px 18px; padding-inline-start:8px}
+.paper .pchoices div{background:#F6F7FC; border-radius:8px; padding:6px 12px; font-size:.92rem}
+.paper.two-col{column-count:2; column-gap:34px}
+.cert{
+  background:linear-gradient(160deg,#FFFDF5,#FFF6E0); color:#3a2c10; border:10px solid #C9A227;
+  border-radius:18px; padding:60px 50px; text-align:center; max-width:1000px; margin:0 auto 20px; position:relative;
+}
+.cert .frame{position:absolute; inset:14px; border:2px solid #C9A227; border-radius:10px; pointer-events:none}
+.cert h2{font-size:2.6rem; margin-bottom:6px}
+.cert .name{font-size:2.2rem; font-weight:700; color:#8A6410; margin:14px 0}
+.cert p{font-size:1.15rem; line-height:2}
+.cert .foot{display:flex; justify-content:space-between; margin-top:36px; font-weight:700; color:#6b5410}
+.cert.ruqaa{font-family:"Aref Ruqaa",serif}
+.cert.amiri{font-family:"Amiri",serif}
+.cert.messiri{font-family:"El Messiri",sans-serif}
+
+/* ===== settings ===== */
+.set-card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:24px; margin-bottom:18px}
+.set-card h3{font-size:1.25rem; margin-bottom:14px; display:flex; align-items:center; gap:10px}
+.set-card h3 svg{width:24px;height:24px; color:var(--gold)}
+.set-row{display:flex; align-items:center; gap:14px; padding:14px 0; border-top:1px solid var(--line); flex-wrap:wrap}
+.set-row:first-of-type{border-top:none}
+.set-row .grow{flex:1}
+.set-row .lbl{font-weight:700}
+.set-row .hint{color:var(--muted); font-size:.85rem; font-weight:400}
+.toggle{width:64px;height:36px;border-radius:99px;background:var(--line);position:relative;transition:background .2s;flex:none}
+.toggle::after{content:"";position:absolute;top:4px;inset-inline-start:4px;width:28px;height:28px;border-radius:50%;background:#fff;transition:transform .2s}
+.toggle.on{background:var(--green)}
+.toggle.on::after{transform:translateX(-28px)}
+.seg{display:flex; gap:8px; flex-wrap:wrap}
+.seg button{padding:12px 20px; border-radius:14px; background:var(--bg2); border:1px solid var(--line); font-weight:700; color:var(--muted)}
+.seg button.active{background:var(--grad-gold); color:#231600; border-color:transparent}
+.warn-strip{background:rgba(245,158,11,.12); border:1px solid var(--gold); color:var(--gold); border-radius:14px; padding:14px 18px; font-size:.95rem; margin-bottom:18px; font-weight:600}
+.danger-strip{background:rgba(239,68,68,.1); border:1px solid var(--red); color:var(--red); border-radius:14px; padding:14px 18px; font-size:.95rem; font-weight:600}
+
+/* ===== modal / toast ===== */
+.overlay{position:fixed; inset:0; background:rgba(4,8,24,.72); backdrop-filter:blur(4px); display:grid; place-items:center; z-index:100; padding:20px}
+.modal{background:var(--bg2); border:1px solid var(--line); border-radius:24px; padding:30px; max-width:560px; width:100%; max-height:88vh; overflow-y:auto; box-shadow:var(--shadow)}
+.modal h3{font-size:1.4rem; margin-bottom:14px}
+.modal .m-actions{display:flex; gap:12px; margin-top:22px; justify-content:flex-start}
+.toast{
+  position:fixed; bottom:26px; right:50%; transform:translateX(50%); z-index:200;
+  background:var(--card2); border:1px solid var(--line); border-radius:14px; padding:14px 26px;
+  font-weight:700; box-shadow:var(--shadow); animation:toastIn .25s;
+}
+@keyframes toastIn{from{opacity:0; transform:translate(50%,16px)}}
+.pin-dots{display:flex; gap:14px; justify-content:center; margin:18px 0}
+.pin-dots i{width:18px;height:18px;border-radius:50%;background:var(--line)}
+.pin-dots i.on{background:var(--gold)}
+.pin-pad{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; max-width:280px; margin:0 auto}
+.pin-pad button{min-height:64px; font-size:1.5rem; font-weight:800; border-radius:16px; background:var(--card); border:1px solid var(--line)}
+
+/* ===== print ===== */
+@media print{
+  body{background:#fff !important}
+  .sidebar,.toolbar,.chips,.no-print,.play-controls{display:none !important}
+  #app{display:block}
+  .main{padding:0}
+  .paper{border-radius:0; box-shadow:none; max-width:none; margin:0}
+  .cert{border-radius:0; max-width:none}
+}
+@media (max-width:1200px){
+  #app{grid-template-columns:84px 1fr}
+  .sidebar{padding:20px 10px; align-items:center}
+  .brand h1,.brand small,.nav-item span,.mode-chip{display:none}
+  .nav-item{justify-content:center; padding:14px}
+}
+@media (max-width:1100px){ .games-grid{grid-template-columns:repeat(3,1fr)} .tiles{grid-template-columns:repeat(2,1fr)} }
+@media (max-width:768px){
+  .games-grid{grid-template-columns:repeat(2,1fr)} .tiles{grid-template-columns:1fr} .gtile{min-height:150px;padding:18px 12px} .gtile h3{font-size:1.05rem}
+  .page-head h2{font-size:1.6rem} .toolbar .btn{flex:1} .stats{grid-template-columns:repeat(3,1fr)} .stat b{font-size:1.8rem} .stat{padding:16px 8px}
+  .team{min-width:140px;padding:12px 16px} .form-row .field{min-width:100%} .cert{padding:34px 20px} .cert h2{font-size:1.8rem}
+  .play-wrap{padding:14px 12px} .play-controls .btn{flex:1 1 40%} .modal{padding:20px}
+  #app{grid-template-columns:minmax(0,1fr)}
+  .main{grid-column:1}
+  .sidebar{grid-column:1; grid-row:1; position:fixed; bottom:0; top:auto; left:0; right:0; height:auto; flex-direction:row; z-index:90; border-top:1px solid var(--line); padding:8px; justify-content:space-around; overflow-x:auto}
+  .brand,.nav-spacer,.mode-chip{display:none}
+  .main{padding:22px 16px 110px}
+  .qtext{font-size:1.5rem; padding:28px 20px}
+  .opts{grid-template-columns:1fr}
+  .opt{min-height:80px; font-size:1.2rem}
+  .judge{min-width:150px; min-height:70px; font-size:1.2rem}
+  .paper{padding:24px 18px}
+  .paper.two-col{column-count:1}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="modal-root"></div>
+<div id="toast-root"></div>
+<script>
+/* ====== icons: one stroke family, currentColor ====== */
+const ICONS = {
+  crown: '<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-1.6 10.2a1.8 1.8 0 0 1-1.8 1.8H6.4a1.8 1.8 0 0 1-1.8-1.8L3 8z"/>',
+  home: '<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M9.5 19.5v-5h5v5"/>',
+  library: '<path d="M5 4h4v16H5zM10.5 4h4v16h-4z"/><path d="M16 5.2l3.8-.9 2.5 15.5-3.8.9z"/>',
+  sparkles: '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M18.5 15.5l.9 2.3 2.3.9-2.3.9-.9 2.3-.9-2.3-2.3-.9 2.3-.9.9-2.3z"/>',
+  gamepad: '<rect x="2.5" y="7" width="19" height="11" rx="4"/><path d="M8 10.5v4M6 12.5h4"/><circle cx="15.5" cy="11" r="1.1"/><circle cx="18" cy="13.5" r="1.1"/>',
+  award: '<circle cx="12" cy="9" r="5.5"/><path d="M8.6 13.8 7 21l5-2.6L17 21l-1.6-7.2"/>',
+  settings: '<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2.8 12h3M18.2 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/>',
+  play: '<path d="M7 4.8v14.4c0 .9 1 1.5 1.8 1L20 13a1.2 1.2 0 0 0 0-2L8.8 3.9A1.2 1.2 0 0 0 7 4.8z"/>',
+  trash: '<path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13.5h9l1-13.5"/><path d="M10 11v6M14 11v6"/>',
+  download: '<path d="M12 3v12M7.5 10.5 12 15l4.5-4.5"/><path d="M4 19.5h16"/>',
+  upload: '<path d="M12 15V3M7.5 7.5 12 3l4.5 4.5"/><path d="M4 19.5h16"/>',
+  save: '<path d="M5 3.5h11L20.5 8v11.5h-15z"/><path d="M8 3.5v5h7v-5M8 20.5v-6h8v6"/>',
+  edit: '<path d="M14.5 5.5l4 4L8 20H4v-4L14.5 5.5z"/><path d="M12.5 7.5l4 4"/>',
+  copy: '<rect x="8.5" y="8.5" width="12" height="12" rx="2"/><path d="M15.5 8.5v-4a1 1 0 0 0-1-1h-10a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h4"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.8-4.8"/>',
+  back: '<path d="M9 5l7 7-7 7"/>',
+  timer: '<circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l3 2M9.5 2.5h5"/>',
+  sound: '<path d="M4 9.5v5h3.5L12 19V5L7.5 9.5H4z"/><path d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>',
+  mute: '<path d="M4 9.5v5h3.5L12 19V5L7.5 9.5H4z"/><path d="m16 9.5 5 5M21 9.5l-5 5"/>',
+  cloud: '<path d="M7 18.5a4.5 4.5 0 0 1-.4-9A6 6 0 0 1 18.2 11 4 4 0 0 1 17.5 18.5H7z"/>',
+  teacher: '<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>',
+  board: '<rect x="2.5" y="4" width="19" height="13" rx="1.5"/><path d="M12 17v3.5M8 20.5h8"/>',
+  font: '<path d="M5 19.5 10.5 5h1l5.5 14.5M7.2 14h7.6"/><path d="M17.5 11.5v6M17.5 11.5c0-1.4 1.1-2 2-1.6"/>',
+  check: '<path d="m4.5 12.5 5 5 10-11"/>',
+  x: '<path d="M6 6l12 12M18 6 6 18"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  skip: '<path d="M6 5.5v13l9-6.5-9-6.5z"/><path d="M18 5.5v13"/>',
+  eye: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
+  print: '<path d="M7 8V3.5h10V8"/><rect x="3.5" y="8" width="17" height="8" rx="1.5"/><path d="M7 13.5h10v7H7z"/>',
+  share: '<circle cx="6" cy="12" r="2.5"/><circle cx="17.5" cy="5.5" r="2.5"/><circle cx="17.5" cy="18.5" r="2.5"/><path d="m8.3 10.8 7-4M8.3 13.2l7 4"/>',
+  lock: '<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>',
+  unlock: '<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 7.8-1.2"/>',
+  fullscreen: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+  wheel: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 3v6.5M12 14.5V21M3 12h6.5M14.5 12H21M6 6l4.3 3.7M17.7 14.3 13.7 11M6 18l4.3-3.7M17.7 9.7 13.7 13" transform="scale(.96) translate(.5 .5)"/>',
+  trophy: '<path d="M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 5.5H3.5v1a4 4 0 0 0 4 4M17 5.5h3.5v1a4 4 0 0 1-4 4"/><path d="M12 14v3.5M8 20.5h8M9.5 17.5h5"/>',
+  gauge: '<path d="M4 14a8 8 0 1 1 16 0"/><path d="M12 14l4.5-5.5"/><path d="M4 17.5h16"/>',
+  grid: '<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>',
+  gem: '<path d="M7 3.5h10l4 5.5-9 11.5L3 9l4-5.5z"/><path d="M3 9h18M12 20.5 8.5 9l2-5.5M12 20.5 15.5 9l-2-5.5" transform="scale(.96) translate(.5 .5)"/>',
+  rocket: '<path d="M12 2.5c3.5 2 5.5 6 5.5 10l2.5 3.5-4-.5a8.5 8.5 0 0 1-8 0l-4 .5L6.5 12.5c0-4 2-8 5.5-10z"/><circle cx="12" cy="9.5" r="1.8"/><path d="M10 19c.5 1.5 1 2.5 2 3.5 1-1 1.5-2 2-3.5"/>',
+  castle: '<path d="M4 21V9l2.5 2L9 9l3 2.5L15 9l2.5 2L20 9v12"/><path d="M4 9V5.5h2V7h2V5.5h2V9M14 9V5.5h2V7h2V5.5h2V9"/><path d="M10 21v-4.5a2 2 0 0 1 4 0V21"/>',
+  swords: '<path d="m4 4 6.5 6.5M4 4v3M4 4h3M20 4l-6.5 6.5M20 4v3M20 4h-3"/><path d="m8 13-4 4 3 3 4-4M16 13l4 4-3 3-4-4"/>',
+  medal: '<circle cx="12" cy="14" r="5.5"/><path d="M12 11.5l1 1.8 2 .3-1.5 1.4.4 2-1.9-1-1.9 1 .4-2-1.5-1.4 2-.3 1-1.8z"/><path d="M8.5 9.5 6 3.5h4l2 3.5 2-3.5h4L15.5 9.5"/>',
+  dots: '<circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="12" r="7" stroke-dasharray="2.5 3"/>',
+  users: '<circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 5.5a3.5 3.5 0 0 1 0 6.5M17.5 14a6.5 6.5 0 0 1 4 6"/>',
+  refresh: '<path d="M20 12a8 8 0 1 1-2.3-5.6M20 3.5V8h-4.5"/>',
+  file: '<path d="M6 2.5h8L19 8v13.5H6z"/><path d="M13.5 2.5V8H19"/>',
+  pause: '<path d="M8 5v14M16 5v14" stroke-width="3"/>',
+  zap: '<path d="M13 2.5 4.5 13.5H11l-1 8L18.5 10.5H12l1-8z"/>',
+  shield: '<path d="M12 2.5 5 5.5v6c0 4.5 3 8.5 7 10 4-1.5 7-5.5 7-10v-6l-7-3z"/><path d="m8.8 12 2.2 2.2 4.2-4.7"/>',
+  star: '<path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6L12 16.7 6.6 19.6l1.1-6-4.5-4.2 6.1-.8L12 3z"/>',
+  key: '<circle cx="8" cy="14.5" r="4.5"/><path d="m11.2 11.3 8.3-8.3M17 5.5l2.5 2.5M14 8.5l2 2"/>',
+  list: '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.3"/><circle cx="4.5" cy="12" r="1.3"/><circle cx="4.5" cy="18" r="1.3"/>',
+  merge: '<path d="M7 4.5v5a4 4 0 0 0 4 4h6"/><path d="m14 10.5 3.5 3-3.5 3"/><path d="M7 4.5a2 2 0 1 0 .01 0z"/>',
+  whatsapp: '<path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.7-1.2A9 9 0 1 0 12 3z"/><path d="M9 8.5c-.5 2.5 3 6.5 6 6.5l1-2-2.2-1.2-1 .8c-.8-.3-1.8-1.3-2-2l.7-1L10.3 7.5 9 8.5z"/>',
+};
+function icon(name, cls){
+  return '<svg class="' + (cls||'') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + (ICONS[name]||ICONS.star) + '</svg>';
+}
+/* ====== constants ====== */
+const GRADES = ["الخامس الابتدائي","السادس الابتدائي","الأول الإعدادي","الثاني الإعدادي","الثالث الإعدادي","الأول الثانوي","الثاني الثانوي","الثالث الثانوي"];
+const TERMS = ["الترم الأول","الترم الثاني"];
+const QTYPES = {
+  mcq:"اختيار من متعدد", multi:"متعدد الإجابات", truefalse:"صواب أو خطأ",
+  fillblank:"أكمل الفراغ", replace_bracket:"أكمل بين القوسين", concept:"المصطلح العلمي",
+  scientific_term:"المصطلح العلمي", define:"عرّف المصطلح", reason:"علّل", "علل وتفسير علمي":"علّل",
+  true_false_with_reason:"صواب/خطأ مع السبب", analysis:"حلّل", causeeffect:"سبب ونتيجة",
+  results:"ماذا ينتج عن", oddoneout:"الكلمة المختلفة", classify:"صنّف", calc:"مسألة حسابية",
+  matching:"توصيل", reorder:"رتّب", open:"سؤال مفتوح"
+};
+const CHOICEY = ["mcq","multi","truefalse","oddoneout"];
+const LETTERS = ["أ","ب","ج","د","هـ","و"];
+const DEFAULT_SETTINGS = {
+  theme:"night", font:"kufi", fontScale:1, boardBoost:true, timer:45, sounds:true,
+  autoAdvance:false, studentMode:false, confirmDelete:true, trashDays:30,
+  pin:null, teacherName:"مستر محمد الجمال"
+};
+
+/* ====== storage ====== */
+const LS = { q:"qtaj_quizzes", t:"qtaj_trash", s:"qtaj_settings", lock:"qtaj_unlocked" };
+function load(k, dflt){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : dflt; }catch(e){ return dflt; } }
+function save(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){ toast("تعذر الحفظ: مساحة التخزين ممتلئة"); } }
+
+let quizzes = load(LS.q, null);
+let trash = load(LS.t, []);
+let settings = Object.assign({}, DEFAULT_SETTINGS, load(LS.s, {}));
+let unlocked = sessionStorage.getItem(LS.lock) === "1";
+
+if (!quizzes){ quizzes = seedQuizzes(); save(LS.q, quizzes); }
+purgeTrash();
+
+function persist(){ save(LS.q, quizzes); save(LS.t, trash); }
+function persistSettings(){ save(LS.s, settings); applySettings(); }
+function purgeTrash(){
+  const cut = Date.now() - (settings.trashDays||30)*864e5;
+  const before = trash.length;
+  trash = trash.filter(q => (q.deletedAt||0) > cut);
+  if (trash.length !== before) save(LS.t, trash);
+}
+function uid(p){ return (p||"id") + "_" + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+
+/* ====== question / quiz normalization (compatible with QuizMaster export) ====== */
+function normQuestion(q){
+  q = q || {};
+  return {
+    id: q.id || uid("q"),
+    type: q.type || "mcq",
+    question: String(q.question||"").trim(),
+    answer: q.answer != null ? String(q.answer) : "",
+    answers: Array.isArray(q.answers) ? q.answers.map(String) : [],
+    choices: Array.isArray(q.choices) ? q.choices.map(String) : [],
+    explanation: q.explanation || "",
+    topic: q.topic || "",
+    marks: typeof q.marks === "number" ? q.marks : 1,
+    imageUrl: q.imageUrl || null,
+    pairs: Array.isArray(q.pairs) ? q.pairs : [],
+    ordered: Array.isArray(q.ordered) ? q.ordered : []
+  };
+}
+function normQuiz(raw){
+  raw = raw || {};
+  const qs = (Array.isArray(raw.questions) ? raw.questions : []).map(normQuestion).filter(q => q.question);
+  const meta = Object.assign({count:qs.length, difficulty:"medium", grade:"", term:"", types:[]}, raw.meta||{});
+  meta.count = qs.length;
+  meta.types = [...new Set(qs.map(q => q.type))];
+  return {
+    id: raw.id || uid("quizzes"),
+    name: raw.name || "اختبار بدون اسم",
+    category: raw.category || "imported",
+    questions: qs, meta,
+    createdAt: raw.createdAt || Date.now(),
+    updatedAt: Date.now()
+  };
+}
+function parseImport(text){
+  const data = JSON.parse(text);
+  let arr;
+  if (Array.isArray(data)) arr = data;
+  else if (Array.isArray(data.quizzes)) arr = data.quizzes;
+  else if (data.questions) arr = [data];
+  else throw new Error("صيغة غير معروفة");
+  return arr.map(normQuiz);
+}
+function exportQuiz(q){ return JSON.stringify(q, null, 2); }
+function exportAll(){
+  return JSON.stringify({ app:"QuizTaj", version:1, exportedAt:new Date().toISOString(),
+    quizzes, trash, settings: Object.assign({}, settings, {pin:null}) }, null, 2);
+}
+function download(name, text){
+  const blob = new Blob([text], {type:"application/json;charset=utf-8"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 800);
+}
+
+/* ====== seed data (clearly marked samples) ====== */
+function seedQuizzes(){
+  let n = 0;
+  const mk = (name, grade, term, qs) => { const q = normQuiz({name, meta:{grade, term}, questions:qs}); q.id = "seed" + (++n); return q; };
+  return [
+    mk("مثال تجريبي: الحرارة والمادة", "الثالث الإعدادي", "الترم الأول", [
+      {type:"mcq", question:"تعتبر المحيطات خزانات حرارية ضخمة بسبب:", answer:"الحرارة النوعية المرتفعة للماء",
+       choices:["حجمها الكبير فقط","الحرارة النوعية المرتفعة للماء","تياراتها البحرية السطحية","الحرارة النوعية المنخفضة للماء"]},
+      {type:"truefalse", question:"تنتقل الحرارة في الفراغ بالتوصيل الحراري.", answer:"خطأ", choices:["صواب","خطأ"]},
+      {type:"fillblank", question:"وحدة قياس درجة الحرارة في النظام الدولي هي (........).", answer:"الكلفن", choices:["الكلفن","الجول","السيليزيوس","الواط"]},
+      {type:"concept", question:"كمية الحرارة اللازمة لرفع درجة حرارة 1 كجم من المادة درجة كلفن واحدة.", answer:"الحرارة النوعية"},
+      {type:"reason", question:"علّل: يستخدم الماء في تبريد محركات السيارات.", answer:"لأن الحرارة النوعية للماء مرتفعة فيمتص كمية كبيرة من الحرارة دون أن ترتفع درجة حرارته كثيراً"}
+    ]),
+    mk("مثال تجريبي: الكواكب والمدارات", "الثالث الثانوي", "الترم الأول", [
+      {type:"mcq", question:"تزداد سرعة الكوكب المدارية كلما ابتعد عن الشمس في مداره الإهليجي.", answer:"خطأ", choices:["صواب","خطأ"]},
+      {type:"mcq", question:"ينص قانون كبلر الثاني على أن:", answer:"الخط الواصل بين الكوكب والشمس يمسح مساحات متساوية في أزمنة متساوية",
+       choices:["مدار الكوكب دائري تماماً","الخط الواصل بين الكوكب والشمس يمسح مساحات متساوية في أزمنة متساوية","سرعة الكوكب ثابتة دائماً","البعد بين الكواكب متساوٍ"]},
+      {type:"multi", question:"اختر كل ما ينطبق على المدار الإهليجي:", answers:["له بؤرتان","الشمس في إحدى بؤرتيه"],
+       choices:["له بؤرتان","الشمس في مركزه","الشمس في إحدى بؤرتيه","محوراه متساويان دائماً"]}
+    ])
+  ];
+}
+/* ====== small ui helpers ====== */
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function fmtNum(n){ return String(Number(n||0)); }
+function toast(msg, ms){
+  const r = document.getElementById("toast-root");
+  r.innerHTML = '<div class="toast">' + esc(msg) + '</div>';
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => r.innerHTML = "", ms||2600);
+}
+function openModal(html){
+  const r = document.getElementById("modal-root");
+  r.innerHTML = '<div class="overlay" onclick="if(event.target===this)closeModal()"><div class="modal">' + html + '</div></div>';
+}
+function closeModal(){ document.getElementById("modal-root").innerHTML = ""; }
+function confirmDialog(title, body, okLabel, onOk, danger){
+  openModal(
+    '<h3>' + esc(title) + '</h3><p style="color:var(--muted)">' + esc(body) + '</p>' +
+    '<div class="m-actions"><button class="btn ' + (danger?'red':'primary') + '" id="cf-ok">' + esc(okLabel||"تأكيد") + '</button>' +
+    '<button class="btn ghost" onclick="closeModal()">إلغاء</button></div>'
+  );
+  document.getElementById("cf-ok").onclick = () => { closeModal(); onOk(); };
+}
+function copyText(text, label){
+  const done = () => toast(label||"تم النسخ");
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+  } else fallbackCopy(text, done);
+}
+function fallbackCopy(text, done){
+  const ta = document.createElement("textarea");
+  ta.value = text; ta.style.position="fixed"; ta.style.opacity="0";
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand("copy"); done(); }catch(e){ toast("تعذر النسخ"); }
+  ta.remove();
+}
+
+/* ====== sounds (WebAudio, no assets) ====== */
+let AC = null;
+function ac(){ if(!AC){ try{ AC = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } return AC; }
+function beep(freq, dur, type, vol, when){
+  if(!settings.sounds) return;
+  const c = ac(); if(!c) return;
+  const o = c.createOscillator(), g = c.createGain();
+  o.type = type||"sine"; o.frequency.value = freq;
+  const t0 = c.currentTime + (when||0);
+  g.gain.setValueAtTime(0, t0);
+  g.gain.linearRampToValueAtTime(vol||0.18, t0+0.02);
+  g.gain.exponentialRampToValueAtTime(0.001, t0+dur);
+  o.connect(g); g.connect(c.destination);
+  o.start(t0); o.stop(t0+dur+0.05);
+}
+function sfx(name){
+  if(!settings.sounds) return;
+  if(name==="correct"){ beep(660,.14,"triangle",.2); beep(880,.22,"triangle",.2,.12); }
+  else if(name==="wrong"){ beep(220,.3,"sawtooth",.14); beep(160,.34,"sawtooth",.12,.08); }
+  else if(name==="click"){ beep(520,.06,"triangle",.1); }
+  else if(name==="tick"){ beep(880,.05,"square",.06); }
+  else if(name==="timeup"){ beep(440,.18,"square",.16); beep(440,.18,"square",.16,.25); beep(440,.3,"square",.16,.5); }
+  else if(name==="applause"){ [523,659,784,1047].forEach((f,i)=>beep(f,.3,"triangle",.16,i*.13)); beep(1319,.5,"triangle",.14,.55); }
+  else if(name==="spin"){ for(let i=0;i<12;i++) beep(300+i*60,.05,"square",.07,i*.09); }
+}
+function confettiBurst(){
+  const c = document.createElement("canvas");
+  c.className = "confetti"; c.width = innerWidth; c.height = innerHeight;
+  document.body.appendChild(c);
+  const ctx = c.getContext("2d");
+  const colors = ["#F59E0B","#F97316","#14B8A6","#8B5CF6","#10B981","#EC4899","#3B82F6"];
+  const ps = Array.from({length:160}, () => ({
+    x: Math.random()*c.width, y: -20-Math.random()*c.height*.4,
+    w: 6+Math.random()*8, h: 8+Math.random()*10,
+    vy: 2+Math.random()*3.5, vx: -1.5+Math.random()*3,
+    col: colors[Math.floor(Math.random()*colors.length)], rot: Math.random()*6.28, vr:-.1+Math.random()*.2
+  }));
+  const t0 = performance.now();
+  (function frame(t){
+    ctx.clearRect(0,0,c.width,c.height);
+    for(const p of ps){
+      p.y += p.vy; p.x += p.vx; p.rot += p.vr;
+      ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot);
+      ctx.fillStyle = p.col; ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h); ctx.restore();
+    }
+    if (t - t0 < 4200) requestAnimationFrame(frame); else c.remove();
+  })(t0);
+}
+function goFullscreen(){
+  if(document.fullscreenElement) document.exitFullscreen();
+  else document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+}
+
+/* ====== settings apply ====== */
+function applySettings(){
+  document.documentElement.style.setProperty("--font-scale", settings.fontScale||1);
+  document.body.dataset.theme = settings.theme==="night" ? "" : settings.theme;
+  document.body.dataset.font = settings.font==="kufi" ? "" : settings.font;
+  if(settings.theme==="night") document.body.removeAttribute("data-theme");
+}
+
+/* ====== teacher gate (honest screen lock, not real security) ====== */
+function requireTeacher(next){
+  if(settings.studentMode){ toast("وضع الطلاب مفعّل: أوقفه من الإعدادات أولاً"); return; }
+  if(!settings.pin || unlocked){ next(); return; }
+  let entered = "";
+  openModal(
+    '<h3 style="text-align:center">قفل المعلم</h3>' +
+    '<p style="color:var(--muted);text-align:center;font-size:.9rem">قفل شاشة محلي على هذا الجهاز فقط، وليس حماية حساب حقيقية.</p>' +
+    '<div class="pin-dots" id="pin-dots"><i></i><i></i><i></i><i></i></div>' +
+    '<div class="pin-pad">' + [1,2,3,4,5,6,7,8,9,"",0,"del"].map(d =>
+      d==="" ? "<span></span>" : '<button data-d="'+d+'">'+(d==="del"?"مسح":d)+'</button>').join("") + '</div>'
+  );
+  document.querySelectorAll(".pin-pad button").forEach(b => b.onclick = () => {
+    const d = b.dataset.d;
+    if(d==="del"){ entered = entered.slice(0,-1); }
+    else if(entered.length<4){ entered += d; sfx("click"); }
+    document.querySelectorAll("#pin-dots i").forEach((dot,i)=>dot.className = i<entered.length?"on":"");
+    if(entered.length===4){
+      if(entered===settings.pin){ unlocked=true; sessionStorage.setItem(LS.lock,"1"); closeModal(); next(); }
+      else { entered=""; document.querySelectorAll("#pin-dots i").forEach(dot=>dot.className=""); sfx("wrong"); toast("رمز غير صحيح"); }
+    }
+  });
+}
+/* ====== shell ====== */
+const NAV = [
+  ["home","#/","home","الرئيسية"],
+  ["library","#/library","library","المكتبة"],
+  ["new","#/new","sparkles","إنشاء اختبار"],
+  ["games","#/games","gamepad","الألعاب"],
+  ["monthly","#/monthly","file","الاختبارات الشهرية"],
+  ["certs","#/certs","award","الشهادات"],
+  ["settings","#/settings","settings","الإعدادات"],
+];
+function shell(content, active){
+  const nav = NAV.map(n =>
+    '<button class="nav-item' + (n[0]===active?" active":"") + '" onclick="location.hash=\'' + n[1] + '\'">' +
+    icon(n[2]) + '<span>' + n[3] + '</span></button>').join("");
+  return '<aside class="sidebar">' +
+    '<div class="brand"><div class="logo">' + icon("crown") + '</div><div><h1>كويز تاج</h1><small>منصة المعلم للصف الذكي</small></div></div>' +
+    nav +
+    '<div class="nav-spacer"></div>' +
+    (settings.studentMode ? '<div class="mode-chip student">وضع الطلاب مفعّل</div>' : '<div class="mode-chip">وضع المعلم</div>') +
+    '</aside><div class="main">' + content + '</div>';
+}
+function statsData(){
+  const total = quizzes.reduce((a,q)=>a+q.questions.length,0);
+  return { quizzes: quizzes.length, questions: total, games: 11 };
+}
+
+/* ====== home ====== */
+function viewHome(){
+  const s = statsData();
+  const lastBackup = load("qtaj_last_backup", null);
+  return shell(
+    '<div class="page-head"><h2>أهلاً يا معلم</h2><p>اختر ما تريد أن تبدأ به اليوم</p></div>' +
+    '<div class="stats">' +
+      '<div class="stat gold"><b>' + fmtNum(s.quizzes) + '</b><span>اختبار محفوظ</span></div>' +
+      '<div class="stat teal"><b>' + fmtNum(s.questions) + '</b><span>إجمالي الأسئلة</span></div>' +
+      '<div class="stat violet"><b>' + fmtNum(s.games) + '</b><span>لعبة صفية</span></div>' +
+    '</div>' +
+    '<div class="tiles">' +
+      '<button class="tile violet" onclick="location.hash=\'#/new\'"><div class="ic">' + icon("sparkles") + '</div><h3>إنشاء اختبار</h3><p>أضف أسئلتك يدوياً أو استورد ملف JSON</p></button>' +
+      '<button class="tile teal" onclick="location.hash=\'#/library\'"><div class="ic">' + icon("library") + '</div><h3>مكتبة الاختبارات</h3><p>تصفّح، عدّل، والعب باختباراتك</p></button>' +
+      '<button class="tile gold" onclick="location.hash=\'#/games\'"><div class="ic">' + icon("gamepad") + '</div><h3>ابدأ لعبة جماعية</h3><p>11 لعبة للفصل كله على السبورة</p></button>' +
+      '<button class="tile blue" onclick="location.hash=\'#/monthly\'"><div class="ic">' + icon("file") + '</div><h3>الاختبارات الشهرية</h3><p>ورقة امتحان جاهزة للطباعة مع نموذج الإجابة</p></button>' +
+      '<button class="tile pink" onclick="location.hash=\'#/certs\'"><div class="ic">' + icon("award") + '</div><h3>شهادات التقدير</h3><p>صمّم واطبع شهادات لطلابك</p></button>' +
+      '<button class="tile green" onclick="location.hash=\'#/settings\'"><div class="ic">' + icon("settings") + '</div><h3>الإعدادات والنسخ الاحتياطي</h3><p>المظهر، الأصوات، وحماية بياناتك</p></button>' +
+    '</div>' +
+    '<div class="backup-bar"><span class="cloud">' + icon("cloud") + '</span>' +
+      '<span>' + (lastBackup ? "آخر نسخة احتياطية: " + new Date(lastBackup).toLocaleString("ar-EG-u-nu-latn") : "لا توجد نسخة احتياطية بعد — خذ نسخة الآن لتأمين مكتبتك") + '</span>' +
+      '<button class="btn primary" onclick="backupNow()">' + icon("download") + ' نسخة احتياطية الآن</button></div>'
+  , "home");
+}
+function backupNow(){
+  download("quiztaj-backup-" + new Date().toISOString().slice(0,10) + ".json", exportAll());
+  save("qtaj_last_backup", Date.now());
+  toast("تم تنزيل النسخة الاحتياطية");
+  render();
+}
+
+/* ====== library ====== */
+let libState = { q:"", grade:"", term:"", sort:"new" };
+function viewLibrary(){
+  let list = quizzes.slice();
+  if(libState.q){ const t = libState.q.trim(); list = list.filter(q => q.name.includes(t) || (q.meta.grade||"").includes(t)); }
+  if(libState.grade) list = list.filter(q => q.meta.grade===libState.grade);
+  if(libState.term) list = list.filter(q => q.meta.term===libState.term);
+  if(libState.sort==="new") list.sort((a,b)=>b.updatedAt-a.updatedAt);
+  else if(libState.sort==="most") list.sort((a,b)=>b.questions.length-a.questions.length);
+  else list.sort((a,b)=>a.name.localeCompare(b.name,"ar"));
+  const s = statsData();
+  const gradesUsed = [...new Set(quizzes.map(q=>q.meta.grade).filter(Boolean))];
+  const chip = (cur,val,label,fn) => '<button class="chip' + (cur===val?" active":"") + '" onclick="' + fn + '">' + esc(label) + '</button>';
+  const cards = list.map(q =>
+    '<div class="qcard"><h3>' + esc(q.name) + '</h3>' +
+    '<div class="meta"><span class="tag">' + fmtNum(q.questions.length) + ' سؤال</span>' +
+      (q.meta.grade?'<span class="tag">'+esc(q.meta.grade)+'</span>':"") +
+      (q.meta.term?'<span class="tag">'+esc(q.meta.term)+'</span>':"") + '</div>' +
+    '<div class="actions">' +
+      '<button class="btn primary grow" onclick="location.hash=\'#/play/' + q.id + '\'">' + icon("play") + ' تشغيل</button>' +
+      '<button class="icon-btn" title="معاينة وتعديل" onclick="location.hash=\'#/edit/' + q.id + '\'">' + icon("edit") + '</button>' +
+      '<button class="icon-btn" title="المزيد" onclick="quizMenu(\'' + q.id + '\')">' + icon("list") + '</button>' +
+    '</div></div>').join("");
+  return shell(
+    '<div class="page-head"><h2>مكتبة الاختبارات</h2><p>' + fmtNum(s.quizzes) + ' اختبار · ' + fmtNum(s.questions) + ' سؤال</p></div>' +
+    '<div class="toolbar">' +
+      '<div class="search">' + icon("search") + '<input placeholder="ابحث باسم الاختبار أو الصف..." value="' + esc(libState.q) + '" oninput="libState.q=this.value;refreshMain()"></div>' +
+      '<button class="btn violet" onclick="location.hash=\'#/new\'">' + icon("plus") + ' اختبار جديد</button>' +
+      '<button class="btn" onclick="importFile()">' + icon("upload") + ' استيراد</button>' +
+      '<button class="btn" onclick="location.hash=\'#/trash\'">' + icon("trash") + ' السلة (' + trash.length + ')</button>' +
+    '</div>' +
+    '<div class="chips">' + chip(libState.sort,"new","الأحدث","libState.sort=\'new\';refreshMain()") +
+      chip(libState.sort,"most","الأكثر أسئلة","libState.sort=\'most\';refreshMain()") +
+      chip(libState.sort,"alpha","أبجدياً","libState.sort=\'alpha\';refreshMain()") + '</div>' +
+    '<div class="chips">' + chip(libState.term,"","كل الترمين","libState.term=\'\';refreshMain()") +
+      TERMS.map(t=>chip(libState.term,t,t,"libState.term='"+t+"';refreshMain()")).join("") + '</div>' +
+    (gradesUsed.length ? '<div class="chips">' + chip(libState.grade,"","كل الصفوف","libState.grade=\'\';refreshMain()") +
+      gradesUsed.map(g=>chip(libState.grade,g,g,"libState.grade='"+g+"';refreshMain()")).join("") + '</div>' : "") +
+    (list.length ? '<div class="quiz-grid">' + cards + '</div>'
+      : '<div class="empty">' + icon("library") + '<h3>لا توجد اختبارات هنا</h3><p>أنشئ اختباراً جديداً أو استورد ملف JSON</p></div>')
+  , "library");
+}
+function refreshMain(){ render(true); }
+function quizMenu(id){
+  const q = quizzes.find(x=>x.id===id); if(!q) return;
+  openModal('<h3>' + esc(q.name) + '</h3><div style="display:flex;flex-direction:column;gap:10px">' +
+    '<button class="btn" onclick="closeModal();renameQuiz(\'' + id + '\')">' + icon("edit") + ' تعديل الاسم</button>' +
+    '<button class="btn" onclick="closeModal();duplicateQuiz(\'' + id + '\')">' + icon("copy") + ' نسخ الاختبار</button>' +
+    '<button class="btn" onclick="closeModal();exportOne(\'' + id + '\')">' + icon("download") + ' تصدير JSON</button>' +
+    '<button class="btn" onclick="closeModal();shareQuiz(\'' + id + '\')">' + icon("share") + ' نسخ نص المشاركة</button>' +
+    '<button class="btn red" onclick="closeModal();deleteQuiz(\'' + id + '\')">' + icon("trash") + ' حذف (إلى السلة)</button>' +
+  '</div>');
+}
+function renameQuiz(id){
+  const q = quizzes.find(x=>x.id===id); if(!q) return;
+  openModal('<h3>تعديل الاسم</h3><div class="field"><input id="rn-in" value="' + esc(q.name) + '"></div>' +
+    '<div class="m-actions"><button class="btn primary" id="rn-ok">حفظ</button><button class="btn ghost" onclick="closeModal()">إلغاء</button></div>');
+  document.getElementById("rn-ok").onclick = () => {
+    const v = document.getElementById("rn-in").value.trim();
+    if(v){ q.name = v; q.updatedAt = Date.now(); persist(); }
+    closeModal(); render(true);
+  };
+}
+function duplicateQuiz(id){
+  const q = quizzes.find(x=>x.id===id); if(!q) return;
+  const c = normQuiz(JSON.parse(JSON.stringify(q)));
+  c.id = uid("quizzes"); c.name = q.name + " (نسخة)";
+  quizzes.unshift(c); persist(); render(true); toast("تم نسخ الاختبار");
+}
+function exportOne(id){
+  const q = quizzes.find(x=>x.id===id); if(!q) return;
+  download(q.name.replace(/[\\/:*?"<>|]/g,"-") + ".json", exportQuiz(q));
+  toast("تم تصدير الاختبار");
+}
+function shareQuiz(id){
+  const q = quizzes.find(x=>x.id===id); if(!q) return;
+  const text = "اختبار: " + q.name + "\nعدد الأسئلة: " + q.questions.length +
+    (q.meta.grade ? "\nالصف: " + q.meta.grade : "") + (q.meta.term ? " · " + q.meta.term : "") +
+    "\n\n" + q.questions.map((x,i)=>(i+1) + ") " + x.question).join("\n");
+  copyText(text, "تم نسخ نص الاختبار للمشاركة");
+}
+function deleteQuiz(id){
+  const q = quizzes.find(x=>x.id===id); if(!q) return;
+  const doIt = () => {
+    quizzes = quizzes.filter(x=>x.id!==id);
+    q.deletedAt = Date.now(); trash.unshift(q); persist(); render(true);
+    toast("نُقل إلى سلة المحذوفات");
+  };
+  if(settings.confirmDelete) confirmDialog("حذف الاختبار؟", "سينتقل «" + q.name + "» إلى سلة المحذوفات ويمكن استعادته خلال " + (settings.trashDays||30) + " يوماً.", "نقل إلى السلة", doIt, true);
+  else doIt();
+}
+
+/* ====== import ====== */
+function importFile(){
+  const inp = document.createElement("input");
+  inp.type = "file"; inp.accept = ".json,application/json";
+  inp.onchange = () => {
+    const f = inp.files[0]; if(!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      try{
+        const list = parseImport(r.result);
+        quizzes = list.concat(quizzes); persist(); render(true);
+        toast("تم استيراد " + list.length + " اختبار");
+      }catch(e){ toast("ملف غير صالح: " + e.message); }
+    };
+    r.readAsText(f);
+  };
+  inp.click();
+}
+
+/* ====== new quiz ====== */
+function viewNew(){
+  return shell(
+    '<div class="page-head"><h2>إنشاء اختبار جديد</h2><p>ابدأ من الصفر أو استورد ملفاً جاهزاً</p></div>' +
+    '<div class="tiles">' +
+      '<button class="tile violet" onclick="createBlank()"><div class="ic">' + icon("plus") + '</div><h3>اختبار فارغ</h3><p>أضف الأسئلة واحداً واحداً بأنواعها المختلفة</p></button>' +
+      '<button class="tile teal" onclick="importFile()"><div class="ic">' + icon("upload") + '</div><h3>استيراد ملف JSON</h3><p>يدعم ملفات QuizMaster المصدّرة</p></button>' +
+      '<button class="tile gold" onclick="pasteImport()"><div class="ic">' + icon("file") + '</div><h3>لصق JSON</h3><p>الصق نص الاختبار مباشرة</p></button>' +
+    '</div>' +
+    '<div class="warn-strip" style="margin-top:24px">التوليد بالذكاء الاصطناعي يحتاج ربط مفتاح الذكاء الاصطناعي الخاص بك — سيأتي في نسخة لاحقة. حالياً يمكنك الاستيراد من تطبيقك القديم أو الإنشاء اليدوي.</div>'
+  , "new");
+}
+function createBlank(){
+  const q = normQuiz({name:"اختبار جديد", questions:[]});
+  quizzes.unshift(q); persist();
+  location.hash = "#/edit/" + q.id;
+}
+function pasteImport(){
+  openModal('<h3>لصق JSON</h3><div class="field"><textarea id="pi-in" placeholder=\'[{"name":"...","questions":[...]}]\'></textarea></div>' +
+    '<div class="m-actions"><button class="btn primary" id="pi-ok">استيراد</button><button class="btn ghost" onclick="closeModal()">إلغاء</button></div>');
+  document.getElementById("pi-ok").onclick = () => {
+    try{
+      const list = parseImport(document.getElementById("pi-in").value);
+      quizzes = list.concat(quizzes); persist(); closeModal(); render(true);
+      toast("تم استيراد " + list.length + " اختبار");
+    }catch(e){ toast("صيغة غير صالحة: " + e.message); }
+  };
+}
+
+/* ====== editor ====== */
+function viewEdit(id){
+  const q = quizzes.find(x=>x.id===id);
+  if(!q) return shell('<div class="empty"><h3>الاختبار غير موجود</h3></div>', "library");
+  editorDraftId = id;
+  const qhtml = q.questions.map((x,i) => qEditCard(x,i)).join("");
+  return shell(
+    '<div class="toolbar"><button class="btn ghost" onclick="location.hash=\'#/library\'">' + icon("back") + ' رجوع</button>' +
+      '<div class="spacer"></div>' +
+      '<button class="btn primary" onclick="saveThenPlay(\'' + q.id + '\')">' + icon("play") + ' تشغيل</button>' +
+      '<button class="btn green" onclick="saveEditor(\'' + q.id + '\')">' + icon("save") + ' حفظ</button></div>' +
+    '<div class="form-card"><div class="form-row">' +
+      '<div class="field" style="flex:2"><label>اسم الاختبار</label><input id="ed-name" value="' + esc(q.name) + '"></div>' +
+      '<div class="field"><label>الصف</label><select id="ed-grade">' + '<option value="">—</option>' +
+        GRADES.map(g=>'<option' + (q.meta.grade===g?" selected":"") + '>' + g + '</option>').join("") + '</select></div>' +
+      '<div class="field"><label>الترم</label><select id="ed-term">' + '<option value="">—</option>' +
+        TERMS.map(t=>'<option' + (q.meta.term===t?" selected":"") + '>' + t + '</option>').join("") + '</select></div>' +
+    '</div></div>' +
+    '<div id="ed-questions">' + qhtml + '</div>' +
+    '<button class="btn big violet" style="width:100%" onclick="addQuestionUI()">' + icon("plus") + ' إضافة سؤال</button>' +
+    '<div style="height:20px"></div>' +
+    '<button class="btn big green" style="width:100%" onclick="saveEditor(\'' + q.id + '\')">' + icon("save") + ' حفظ الاختبار (' + q.questions.length + ' سؤال)</button>'
+  , "library");
+}
+function qEditCard(x, i){
+  const typeOpts = Object.keys(QTYPES).map(t=>'<option value="' + t + '"' + (x.type===t?" selected":"") + '>' + QTYPES[t] + '</option>').join("");
+  const choicesHtml = (x.choices||[]).map((c,j) =>
+    '<div class="choice-row"><button type="button" class="radio-dot' + (isCorrectChoice(x,c)?" on":"") + (x.type==="multi"?" checkbox-sq":"") + '" data-role="correct" data-j="' + j + '" title="الإجابة الصحيحة"></button>' +
+    '<input data-role="choice" value="' + esc(c) + '" placeholder="الاختيار ' + LETTERS[j%LETTERS.length] + '">' +
+    '<button type="button" class="icon-btn danger sm" data-role="del-choice">' + icon("x") + '</button></div>').join("");
+  const showChoices = x.choices.length>0 || CHOICEY.includes(x.type);
+  return '<div class="qedit" data-qid="' + x.id + '">' +
+    '<div class="qhead"><div class="qnum">' + (i+1) + '</div>' +
+      '<select data-role="type" style="flex:1;min-height:48px;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:8px 12px">' + typeOpts + '</select>' +
+      '<button type="button" class="icon-btn" data-role="up" title="أعلى">' + icon("upload") + '</button>' +
+      '<button type="button" class="icon-btn danger" data-role="del-q" title="حذف السؤال">' + icon("trash") + '</button></div>' +
+    '<div class="field"><textarea data-role="question" placeholder="نص السؤال">' + esc(x.question) + '</textarea></div>' +
+    '<div class="choices-wrap" style="margin-top:10px;' + (showChoices?"":"display:none") + '">' + choicesHtml +
+      '<button type="button" class="btn sm" data-role="add-choice">' + icon("plus") + ' اختيار</button></div>' +
+    '<div class="form-row" style="margin-top:10px">' +
+      '<div class="field"><label>الإجابة الصحيحة (للأسئلة المفتوحة)</label><input data-role="answer" value="' + esc(x.answer) + '"' + (x.type==="mcq"||x.type==="truefalse"||x.type==="multi"?" placeholder=\"تُحدد بالنقاط الخضراء\"":"") + '></div>' +
+      '<div class="field"><label>شرح (اختياري)</label><input data-role="explanation" value="' + esc(x.explanation||"") + '"></div>' +
+    '</div></div>';
+}
+function isCorrectChoice(x, c){
+  if(x.type==="multi") return (x.answers||[]).includes(c);
+  return x.answer===c;
+}
+let editorDraftId = null;
+function collectEditor(id){
+  const q = quizzes.find(x=>x.id===id); if(!q) return null;
+  q.name = document.getElementById("ed-name").value.trim() || q.name;
+  q.meta.grade = document.getElementById("ed-grade").value;
+  q.meta.term = document.getElementById("ed-term").value;
+  const cards = [...document.querySelectorAll("#ed-questions .qedit")];
+  const out = [];
+  for(const card of cards){
+    const old = q.questions.find(z=>z.id===card.dataset.qid) || {};
+    const type = card.querySelector('[data-role=type]').value;
+    const choices = [...card.querySelectorAll('[data-role=choice]')].map(i=>i.value.trim()).filter(Boolean);
+    const picked = [...card.querySelectorAll('[data-role=correct]')].map((d,j)=>d.classList.contains("on")?j:-1).filter(j=>j>=0);
+    const x = normQuestion(Object.assign({}, old, {
+      type, choices,
+      question: card.querySelector('[data-role=question]').value,
+      explanation: card.querySelector('[data-role=explanation]').value
+    }));
+    if(type==="multi"){ x.answers = picked.map(j=>choices[j]).filter(Boolean); x.answer = x.answers[0]||card.querySelector('[data-role=answer]').value.trim(); }
+    else if(picked.length && choices.length){ x.answer = choices[picked[0]]; }
+    else { x.answer = card.querySelector('[data-role=answer]').value.trim(); }
+    if(type==="truefalse" && !x.choices.length) x.choices = ["صواب","خطأ"];
+    if(x.question) out.push(x);
+  }
+  q.questions = out;
+  q.meta.count = out.length; q.meta.types = [...new Set(out.map(z=>z.type))];
+  q.updatedAt = Date.now();
+  return q;
+}
+function addQuestionUI(){
+  const q = collectEditor(editorDraftId); if(!q) return;
+  q.questions.push(normQuestion({type:"mcq", question:"", choices:["","","",""]}));
+  render(true);
+}
+function saveEditor(id){
+  const q = collectEditor(id); if(!q) return;
+  persist(); render(true); toast("تم الحفظ — " + q.questions.length + " سؤال");
+}
+function saveThenPlay(id){
+  const q = collectEditor(id); if(q) persist();
+  location.hash = "#/play/" + id;
+}
+/* delegated editor events */
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-role]"); if(!b) return;
+  const card = b.closest(".qedit"); const role = b.dataset.role;
+  if(role==="add-choice"){
+    const row = document.createElement("div");
+    row.className = "choice-row";
+    row.innerHTML = '<button type="button" class="radio-dot" data-role="correct"></button><input data-role="choice" placeholder="اختيار جديد"><button type="button" class="icon-btn danger sm" data-role="del-choice">' + icon("x") + '</button>';
+    b.before(row);
+  } else if(role==="del-choice"){ b.closest(".choice-row").remove(); }
+  else if(role==="correct"){
+    const isMulti = card.querySelector('[data-role=type]').value==="multi";
+    if(!isMulti) card.querySelectorAll('[data-role=correct]').forEach(d=>d.classList.remove("on"));
+    b.classList.toggle("on");
+  } else if(role==="del-q"){ card.remove(); }
+  else if(role==="up"){ const prev = card.previousElementSibling; if(prev) card.parentNode.insertBefore(card, prev); }
+  else if(role==="type"){
+    const wrap = card.querySelector(".choices-wrap");
+    if(CHOICEY.includes(b.value)) wrap.style.display=""; 
+  }
+});
+/* ====== settings ====== */
+function tog(key){ return '<button class="toggle' + (settings[key]?" on":"") + '" onclick="toggleSet(\'' + key + '\')" role="switch"></button>'; }
+function toggleSet(key){ settings[key] = !settings[key]; persistSettings(); render(true); }
+function setSeg(key, val){ settings[key] = val; persistSettings(); render(true); }
+function viewSettings(){
+  const seg = (key, opts) => '<div class="seg">' + opts.map(o =>
+    '<button class="' + (settings[key]===o[0]?"active":"") + '" onclick="setSeg(\'' + key + '\',\'' + o[0] + '\')">' + o[1] + '</button>').join("") + '</div>';
+  return shell(
+    '<div class="page-head"><h2>الإعدادات</h2><p>المظهر والأصوات وأمان بياناتك</p></div>' +
+    '<div class="set-card"><h3>' + icon("board") + ' المظهر ووضع السبورة</h3>' +
+      '<div class="set-row"><div class="grow"><div class="lbl">السمة</div></div>' + seg("theme",[["night","ليلي كحلي"],["royal","بنفسجي ملكي"],["oasis","واحة خضراء"],["light","فاتح"]]) + '</div>' +
+      '<div class="set-row"><div class="grow"><div class="lbl">نوع الخط</div></div>' + seg("font",[["kufi","كوفي عصري"],["cairo","القاهرة"],["amiri","نسخ (أميري)"],["messiri","ديواني (مسيري)"]]) + '</div>' +
+      '<div class="set-row"><div class="grow"><div class="lbl">حجم الخط</div></div>' + seg("fontScale",[["0.85","عادي"],["1","كبير"],["1.15","كبير جداً"],["1.3","ضخم للسبورة"]]) + '</div>' +
+      '<div class="set-row"><div class="grow"><div class="lbl">ملء الشاشة</div><div class="hint">إخفاء أشرطة المتصفح على السبورة</div></div><button class="btn" onclick="goFullscreen()">' + icon("fullscreen") + ' ملء الشاشة</button></div>' +
+    '</div>' +
+    '<div class="set-card"><h3>' + icon("sound") + ' اللعب والصوت</h3>' +
+      '<div class="set-row"><div class="grow"><div class="lbl">المؤثرات الصوتية</div><div class="hint">أصوات الإجابة الصحيحة والخاطئة والتشجيع</div></div>' + tog("sounds") + '</div>' +
+      '<div class="set-row"><div class="grow"><div class="lbl">مؤقت السؤال الافتراضي (ثانية)</div></div><input type="number" min="0" max="300" value="' + (settings.timer||45) + '" style="width:90px;min-height:48px;background:var(--bg2);border:1px solid var(--line);border-radius:12px;text-align:center;font-size:1.1rem" onchange="settings.timer=+this.value;persistSettings()"></div>' +
+      '<div class="set-row"><div class="grow"><div class="lbl">انتقال تلقائي بعد الإجابة</div></div>' + tog("autoAdvance") + '</div>' +
+    '</div>' +
+    '<div class="set-card"><h3>' + icon("shield") + ' الحماية والبيانات</h3>' +
+      '<div class="warn-strip">القفل بالرمز هنا قفل شاشة محلي على هذا الجهاز فقط، وليس تسجيل دخول حقيقياً. الحماية الكاملة بحساب معلّم على السيرفر تأتي في نسخة لاحقة.</div>' +
+      '<div class="set-row"><div class="grow"><div class="lbl">قفل المعلم برمز (4 أرقام)</div><div class="hint">' + (settings.pin ? "مفعّل" : "غير مفعّل") + '</div></div>' +
+        (settings.pin ? '<button class="btn red sm" onclick="clearPin()">إزالة الرمز</button>' : '<button class="btn sm" onclick="setPin()">تعيين رمز</button>') + '</div>' +
+      '<div class="set-row"><div class="grow"><div class="lbl">وضع الطلاب</div><div class="hint">واجهة عرض ولعب فقط: بلا أزرار إدارة ولا كشف إجابات</div></div>' + tog("studentMode") + '</div>' +
+      '<div class="set-row"><div class="grow"><div class="lbl">تأكيد قبل أي حذف</div></div>' + tog("confirmDelete") + '</div>' +
+      '<div class="set-row"><div class="grow"><div class="lbl">مدة بقاء المحذوفات في السلة (يوم)</div></div><input type="number" min="1" max="90" value="' + (settings.trashDays||30) + '" style="width:90px;min-height:48px;background:var(--bg2);border:1px solid var(--line);border-radius:12px;text-align:center;font-size:1.1rem" onchange="settings.trashDays=+this.value;persistSettings();purgeTrash()"></div>' +
+    '</div>' +
+    '<div class="set-card"><h3>' + icon("cloud") + ' النسخ الاحتياطي والاستعادة</h3>' +
+      '<div class="set-row"><div class="grow"><div class="lbl">تنزيل نسخة احتياطية كاملة</div><div class="hint">كل الاختبارات والسلة والإعدادات في ملف JSON واحد</div></div><button class="btn primary" onclick="backupNow()">' + icon("download") + ' تنزيل</button></div>' +
+      '<div class="set-row"><div class="grow"><div class="lbl">استعادة من نسخة احتياطية</div><div class="hint">تستبدل المحتوى الحالي بمحتوى الملف</div></div><button class="btn" onclick="restoreBackup()">' + icon("upload") + ' استعادة</button></div>' +
+    '</div>' +
+    '<div class="set-card"><h3>' + icon("teacher") + ' بيانات المعلم</h3>' +
+      '<div class="set-row"><div class="grow"><div class="lbl">اسم المعلم (يظهر في الشهادات وأوراق الامتحان)</div></div><input value="' + esc(settings.teacherName||"") + '" style="min-width:220px;min-height:48px;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:8px 14px" onchange="settings.teacherName=this.value;persistSettings()"></div>' +
+    '</div>' +
+    '<div class="set-card"><h3>' + icon("trash") + ' منطقة الخطر</h3>' +
+      '<div class="danger-strip">حذف كل البيانات من هذا الجهاز نهائياً. خذ نسخة احتياطية أولاً.</div>' +
+      '<button class="btn red" onclick="wipeAll()">' + icon("trash") + ' مسح كل البيانات</button>' +
+    '</div>'
+  , "settings");
+}
+function setPin(){
+  openModal('<h3>تعيين رمز المعلم</h3><div class="field"><input id="pin-in" inputmode="numeric" maxlength="4" placeholder="4 أرقام"></div>' +
+    '<div class="m-actions"><button class="btn primary" id="pin-ok">حفظ</button><button class="btn ghost" onclick="closeModal()">إلغاء</button></div>');
+  document.getElementById("pin-ok").onclick = () => {
+    const v = document.getElementById("pin-in").value.trim();
+    if(!/^\d{4}$/.test(v)){ toast("الرمز 4 أرقام"); return; }
+    settings.pin = v; unlocked = true; sessionStorage.setItem(LS.lock,"1");
+    persistSettings(); closeModal(); render(true); toast("تم تفعيل قفل المعلم");
+  };
+}
+function clearPin(){ settings.pin = null; persistSettings(); render(true); toast("تمت إزالة الرمز"); }
+function restoreBackup(){
+  const inp = document.createElement("input");
+  inp.type = "file"; inp.accept = ".json";
+  inp.onchange = () => {
+    const f = inp.files[0]; if(!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      try{
+        const d = JSON.parse(r.result);
+        if(!Array.isArray(d.quizzes)) throw new Error("ليس ملف نسخة احتياطية");
+        confirmDialog("استعادة النسخة الاحتياطية؟", "ستستبدل " + d.quizzes.length + " اختباراً المحتوى الحالي بالكامل.", "استعادة", () => {
+          quizzes = d.quizzes.map(normQuiz);
+          trash = Array.isArray(d.trash) ? d.trash.map(normQuiz) : [];
+          persist(); render(true); toast("تمت الاستعادة");
+        });
+      }catch(e){ toast("ملف غير صالح: " + e.message); }
+    };
+    r.readAsText(f);
+  };
+  inp.click();
+}
+function wipeAll(){
+  confirmDialog("مسح كل البيانات؟", "سيُحذف كل شيء نهائياً من هذا الجهاز ولا يمكن التراجع.", "مسح نهائي", () => {
+    quizzes = []; trash = []; persist(); render(true); toast("تم مسح كل البيانات");
+  }, true);
+}
+
+/* ====== trash ====== */
+function viewTrash(){
+  const rows = trash.map(q =>
+    '<div class="qcard"><h3>' + esc(q.name) + '</h3>' +
+    '<div class="meta"><span class="tag">' + fmtNum(q.questions.length) + ' سؤال</span>' +
+    '<span class="tag">حُذف ' + new Date(q.deletedAt||Date.now()).toLocaleDateString("ar-EG-u-nu-latn") + '</span></div>' +
+    '<div class="actions">' +
+      '<button class="btn green grow" onclick="restoreQuiz(\'' + q.id + '\')">' + icon("refresh") + ' استعادة</button>' +
+      '<button class="icon-btn danger" title="حذف نهائي" onclick="killQuiz(\'' + q.id + '\')">' + icon("trash") + '</button>' +
+    '</div></div>').join("");
+  return shell(
+    '<div class="toolbar"><button class="btn ghost" onclick="location.hash=\'#/library\'">' + icon("back") + ' رجوع</button></div>' +
+    '<div class="page-head"><h2>سلة المحذوفات</h2><p>تُحذف العناصر نهائياً بعد ' + (settings.trashDays||30) + ' يوماً</p></div>' +
+    (trash.length ? '<div class="quiz-grid">' + rows + '</div>'
+      : '<div class="empty">' + icon("trash") + '<h3>السلة فارغة</h3></div>')
+  , "library");
+}
+function restoreQuiz(id){
+  const q = trash.find(x=>x.id===id); if(!q) return;
+  trash = trash.filter(x=>x.id!==id);
+  delete q.deletedAt; quizzes.unshift(q); persist(); render(true); toast("تمت الاستعادة");
+}
+function killQuiz(id){
+  confirmDialog("حذف نهائي؟", "لن يمكن استعادة هذا الاختبار بعد الآن.", "حذف نهائي", () => {
+    trash = trash.filter(x=>x.id!==id); persist(); render(true); toast("حُذف نهائياً");
+  }, true);
+}
+
+/* ====== certificates ====== */
+let certState = { title:"شهادة تقدير", names:"", reason:"لتفوقه وحصوله على المركز الأول في الاختبار", exam:"", score:"", style:"ruqaa" };
+function viewCerts(){
+  return shell(
+    '<div class="page-head"><h2>شهادات التقدير</h2><p>صمّم واطبع — النص يكتب ما تحدده أنت فقط، بلا ادعاءات</p></div>' +
+    '<div class="form-card no-print"><div class="form-row">' +
+      '<div class="field"><label>عنوان الشهادة</label><input value="' + esc(certState.title) + '" oninput="certState.title=this.value;certPreview()"></div>' +
+      '<div class="field"><label>الخط</label><select onchange="certState.style=this.value;render(true)">' +
+        '<option value="ruqaa"' + (certState.style==="ruqaa"?" selected":"") + '>رقعة</option>' +
+        '<option value="amiri"' + (certState.style==="amiri"?" selected":"") + '>نسخ</option>' +
+        '<option value="messiri"' + (certState.style==="messiri"?" selected":"") + '>ديواني</option></select></div>' +
+    '</div><div class="form-row">' +
+      '<div class="field"><label>أسماء الطلاب (اسم في كل سطر، حتى 7)</label><textarea oninput="certState.names=this.value;certPreview()" placeholder="اسم الطالب">' + esc(certState.names) + '</textarea></div>' +
+    '</div><div class="form-row">' +
+      '<div class="field"><label>نص التقدير</label><input value="' + esc(certState.reason) + '" oninput="certState.reason=this.value;certPreview()"></div>' +
+      '<div class="field"><label>اسم الاختبار (اختياري)</label><input value="' + esc(certState.exam) + '" oninput="certState.exam=this.value;certPreview()"></div>' +
+      '<div class="field"><label>النتيجة (اختياري)</label><input value="' + esc(certState.score) + '" oninput="certState.score=this.value;certPreview()" placeholder="مثال: 18 من 20"></div>' +
+    '</div>' +
+    '<div class="m-actions"><button class="btn primary" onclick="window.print()">' + icon("print") + ' طباعة / حفظ PDF</button></div></div>' +
+    '<div id="cert-area">' + certHtml() + '</div>'
+  , "certs");
+}
+function certHtml(){
+  const names = certState.names.split("\n").map(s=>s.trim()).filter(Boolean).slice(0,7);
+  if(!names.length) names.push("اسم الطالب");
+  return names.map(n =>
+    '<div class="cert ' + certState.style + '"><div class="frame"></div>' +
+    '<h2>' + esc(certState.title||"شهادة تقدير") + '</h2>' +
+    '<p>تُمنح هذه الشهادة إلى</p>' +
+    '<div class="name">' + esc(n) + '</div>' +
+    '<p>' + esc(certState.reason) + (certState.exam ? ' في «' + esc(certState.exam) + '»' : "") + '</p>' +
+    (certState.score ? '<p>النتيجة: ' + esc(certState.score) + '</p>' : "") +
+    '<div class="foot"><span>' + esc(settings.teacherName||"") + '</span><span>' + new Date().toLocaleDateString("ar-EG-u-nu-latn") + '</span></div>' +
+    '</div>').join("");
+}
+function certPreview(){ document.getElementById("cert-area").innerHTML = certHtml(); }
+
+/* ====== monthly exams ====== */
+let monthlyState = { selected:{}, minutes:45, twoPapers:false, answers:false };
+function viewMonthly(){
+  const list = quizzes.map(q =>
+    '<label class="qcard" style="cursor:pointer;flex-direction:row;align-items:center;gap:14px">' +
+    '<input type="checkbox" ' + (monthlyState.selected[q.id]?"checked":"") + ' onchange="monthlyState.selected[\'' + q.id + '\']=this.checked" style="width:26px;height:26px;accent-color:var(--gold)">' +
+    '<div><h3 style="font-size:1.1rem">' + esc(q.name) + '</h3><span class="tag">' + fmtNum(q.questions.length) + ' سؤال</span></div></label>').join("");
+  return shell(
+    '<div class="page-head"><h2>الاختبارات الشهرية</h2><p>اختر اختباراً أو أكثر لتوليد ورقة امتحان للطباعة</p></div>' +
+    '<div class="toolbar no-print">' +
+      '<div class="pill">' + icon("timer") + ' <input type="number" min="5" max="180" value="' + monthlyState.minutes + '" onchange="monthlyState.minutes=+this.value" style="width:64px;background:none;border:none;color:inherit;font:inherit;text-align:center"> دقيقة</div>' +
+      '<button class="chip' + (monthlyState.twoPapers?" active":"") + '" onclick="monthlyState.twoPapers=!monthlyState.twoPapers;render(true)">ورقتان (أ/ب)</button>' +
+      '<button class="chip' + (monthlyState.answers?" active":"") + '" onclick="monthlyState.answers=!monthlyState.answers;render(true)">نموذج الإجابة</button>' +
+      '<div class="spacer"></div>' +
+      '<button class="btn primary" onclick="render(true)">' + icon("file") + ' معاينة الورقة</button>' +
+      '<button class="btn" onclick="window.print()">' + icon("print") + ' طباعة</button>' +
+    '</div>' +
+    '<div class="quiz-grid no-print" style="margin-bottom:26px">' + list + '</div>' +
+    monthlyPaper()
+  , "monthly");
+}
+function monthlyPaper(){
+  const sel = quizzes.filter(q => monthlyState.selected[q.id]);
+  if(!sel.length) return '<div class="empty no-print">' + icon("file") + '<h3>اختر اختباراً واحداً على الأقل</h3></div>';
+  let qs = [];
+  sel.forEach(q => q.questions.forEach(x => qs.push(Object.assign({__quiz:q.name}, x))));
+  const paperHtml = (items, label) =>
+    '<div class="paper">' +
+    '<h2>' + esc(label) + '</h2>' +
+    '<div class="sub">الصف الدراسي: .................... · الفصل الدراسي: .................... · الزمن: ' + fmtNum(monthlyState.minutes) + ' دقيقة · إعداد: ' + esc(settings.teacherName||"") + '</div>' +
+    items.map((x,i) =>
+      '<div class="pq"><h4>(' + fmtNum(i+1) + ') ' + esc(x.question) + '<span class="pqs">' + esc(QTYPES[x.type]||"سؤال") + '</span></h4>' +
+      (x.choices && x.choices.length ? '<div class="pchoices">' + x.choices.map((c,j)=>'<div>' + LETTERS[j%LETTERS.length] + ') ' + esc(c) + '</div>').join("") + '</div>' : "") +
+      '</div>').join("") + '</div>';
+  let out = "";
+  if(monthlyState.twoPapers){
+    const half = Math.ceil(qs.length/2);
+    out += paperHtml(qs.slice(0,half), "ورقة 1 — الأسئلة (1 إلى " + fmtNum(half) + ")");
+    out += paperHtml(qs.slice(half), "ورقة 2 — الأسئلة (" + fmtNum(half+1) + " إلى " + fmtNum(qs.length) + ")");
+  } else {
+    out += paperHtml(qs, "ورقة الأسئلة — " + fmtNum(qs.length) + " سؤالاً");
+  }
+  if(monthlyState.answers){
+    out += '<div class="paper"><h2>نموذج الإجابة</h2><div class="sub">للمعلم فقط</div>' +
+      qs.map((x,i) => '<div class="pq"><h4>(' + fmtNum(i+1) + ') ' + esc(x.type==="multi" ? (x.answers||[]).join("، ") : x.answer) + '</h4></div>').join("") + '</div>';
+  }
+  return out;
+}
+/* ====== play mode (board) ====== */
+let PS = null; /* play state */
+let playTimer = null;
+
+function startPlay(id){
+  const q = quizzes.find(x=>x.id===id);
+  if(!q || !q.questions.length){ toast("لا توجد أسئلة في هذا الاختبار"); location.hash="#/library"; return; }
+  PS = { quiz:q, idx:0, correct:0, wrong:0, answered:false, picks:[], revealed:false, judged:false, timeLeft: settings.timer||45, paused:false };
+  tickTimer(true);
+}
+function tickTimer(reset){
+  clearInterval(playTimer);
+  if(reset && PS) PS.timeLeft = settings.timer||45;
+  if(!settings.timer){ updateTimerChip(); return; }
+  playTimer = setInterval(() => {
+    if(!PS || PS.paused) return;
+    if(PS.timeLeft > 0){
+      PS.timeLeft--;
+      if(PS.timeLeft <= 5 && PS.timeLeft > 0) sfx("tick");
+      if(PS.timeLeft === 0){ sfx("timeup"); }
+      updateTimerChip();
+    }
+  }, 1000);
+}
+function updateTimerChip(){
+  const el = document.getElementById("timer-chip");
+  if(!el || !PS) return;
+  if(!settings.timer){ el.textContent = "∞"; el.classList.remove("danger"); return; }
+  el.textContent = fmtClock(PS.timeLeft);
+  el.classList.toggle("danger", PS.timeLeft <= 5);
+}
+function fmtClock(s){ return Math.floor(s/60) + ":" + String(s%60).padStart(2,"0"); }
+
+function viewPlay(id){
+  if(!PS || PS.quiz.id !== id) startPlay(id);
+  if(!PS) return "";
+  const q = PS.quiz;
+  if(PS.idx >= q.questions.length) return viewResults();
+  const x = q.questions[PS.idx];
+  const hasChoices = x.choices && x.choices.length >= 2;
+  const isMulti = x.type === "multi";
+  let body = "";
+  if(hasChoices){
+    body = '<div class="opts">' + x.choices.map((c,j) => {
+      let cls = "opt";
+      if(PS.answered){
+        const correct = isMulti ? (x.answers||[]).includes(c) : (c === x.answer);
+        if(correct) cls += " correct";
+        else if(isMulti ? PS.picks.includes(j) : PS.picks[0]===j) cls += " wrong";
+      } else if(PS.picks.includes(j)) cls += " picked";
+      return '<button class="' + cls + '" ' + (PS.answered?"disabled":"") + ' onclick="pickOption(' + j + ')"><span class="letter">' + LETTERS[j%LETTERS.length] + '</span><span>' + esc(c) + '</span></button>';
+    }).join("") + '</div>';
+    if(isMulti && !PS.answered) body += '<div class="play-controls"><button class="btn big primary" onclick="checkMulti()" ' + (PS.picks.length?"":"disabled") + '>' + icon("check") + ' تأكيد الإجابة</button></div>';
+  } else {
+    body = '<div class="play-controls" style="margin-bottom:20px">' +
+      (PS.revealed
+        ? '<div class="answer-reveal" style="width:100%">' + esc(x.answer || "—") + (x.explanation ? '<div style="font-size:1rem;color:var(--muted);margin-top:10px">' + esc(x.explanation) + '</div>' : "") + '</div>'
+        : (settings.studentMode ? "" : '<button class="btn big primary" onclick="revealAnswer()">' + icon("eye") + ' إظهار الإجابة</button>')) +
+      '</div>';
+    if(PS.revealed || settings.studentMode){
+      body += '<div class="judge-row">' +
+        '<button class="btn big green judge" onclick="judge(true)">' + icon("check") + ' صواب</button>' +
+        '<button class="btn big red judge" onclick="judge(false)">' + icon("x") + ' خطأ</button></div>';
+    }
+  }
+  if(x.type==="matching" && x.pairs && x.pairs.length){
+    body = '<div class="opts">' + x.pairs.map(p => '<div class="opt" style="cursor:default"><span>' + esc(p.from||p[0]||"") + '</span><span style="color:var(--gold)">↔</span><span>' + esc(PS.revealed ? (p.to||p[1]||"") : "؟") + '</span></div>').join("") + '</div>' + body;
+  }
+  if(x.type==="reorder" && x.ordered && x.ordered.length){
+    const items = PS.revealed ? x.ordered : shuffleSeed(x.ordered, PS.idx);
+    body = '<div class="opts">' + items.map((c,j) => '<div class="opt" style="cursor:default"><span class="letter">' + fmtNum(j+1) + '</span><span>' + esc(c) + '</span></div>').join("") + '</div>' +
+      '<div class="play-controls" style="margin-bottom:20px">' + (PS.revealed ? "" : (settings.studentMode?"":'<button class="btn big primary" onclick="revealAnswer()">' + icon("eye") + ' إظهار الترتيب الصحيح</button>')) + '</div>' +
+      (PS.revealed||settings.studentMode ? '<div class="judge-row"><button class="btn big green judge" onclick="judge(true)">' + icon("check") + ' صواب</button><button class="btn big red judge" onclick="judge(false)">' + icon("x") + ' خطأ</button></div>' : "");
+  }
+  return '<div class="play-wrap">' +
+    '<div class="play-top">' +
+      '<button class="btn ghost sm" onclick="exitPlay()">' + icon("back") + ' خروج</button>' +
+      '<span class="pill">' + icon("library") + ' ' + esc(q.name) + '</span>' +
+      '<div class="spacer" style="flex:1"></div>' +
+      '<span class="pill">السؤال ' + fmtNum(PS.idx+1) + ' من ' + fmtNum(q.questions.length) + '</span>' +
+      '<span class="pill ok">' + icon("check") + ' صح ' + fmtNum(PS.correct) + '</span>' +
+      '<span class="pill bad">' + icon("x") + ' خطأ ' + fmtNum(PS.wrong) + '</span>' +
+      '<span class="pill timer-chip" id="timer-chip">' + (settings.timer?fmtClock(PS.timeLeft):"∞") + '</span>' +
+    '</div>' +
+    '<div class="progress"><i style="width:' + Math.round((PS.idx)/q.questions.length*100) + '%"></i></div>' +
+    '<div style="text-align:center"><span class="qtype-badge">' + esc(QTYPES[x.type]||"سؤال") + '</span></div>' +
+    '<div class="qtext">' + esc(x.question) + '</div>' +
+    body +
+    '<div class="play-controls">' +
+      '<button class="btn" onclick="prevQ()" ' + (PS.idx===0?"disabled":"") + '>' + icon("back") + ' السابق</button>' +
+      '<button class="btn" onclick="plusTime()">' + icon("timer") + ' +15 ث</button>' +
+      '<button class="btn" onclick="togglePause()">' + (PS.paused?icon("play"):icon("pause")) + ' ' + (PS.paused?"استئناف":"إيقاف") + '</button>' +
+      '<button class="btn" onclick="nextQ()">' + icon("skip") + ' تخطي</button>' +
+      '<button class="btn red" onclick="endQuiz()">' + icon("x") + ' إنهاء الاختبار</button>' +
+    '</div></div>';
+}
+function shuffleSeed(arr, seed){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){ const j = (seed*7+i*13)%(i+1); [a[i],a[j]]=[a[j],a[i]]; }
+  return a;
+}
+function pickOption(j){
+  if(!PS || PS.answered) return;
+  const x = PS.quiz.questions[PS.idx];
+  if(x.type==="multi"){
+    const k = PS.picks.indexOf(j);
+    if(k>=0) PS.picks.splice(k,1); else PS.picks.push(j);
+    sfx("click"); render(true); return;
+  }
+  PS.picks = [j];
+  PS.answered = true;
+  const c = x.choices[j];
+  if(c === x.answer){ PS.correct++; sfx("correct"); }
+  else { PS.wrong++; sfx("wrong"); }
+  render(true);
+  if(settings.autoAdvance) setTimeout(() => nextQ(), 1400);
+}
+function checkMulti(){
+  const x = PS.quiz.questions[PS.idx];
+  const want = (x.answers||[]).slice().sort().join("|");
+  const got = PS.picks.map(j=>x.choices[j]).sort().join("|");
+  PS.answered = true;
+  if(want===got && want){ PS.correct++; sfx("correct"); } else { PS.wrong++; sfx("wrong"); }
+  render(true);
+  if(settings.autoAdvance) setTimeout(() => nextQ(), 1600);
+}
+function revealAnswer(){ PS.revealed = true; sfx("click"); render(true); }
+function judge(ok){
+  if(PS.judged) return;
+  PS.judged = true;
+  if(ok){ PS.correct++; sfx("correct"); } else { PS.wrong++; sfx("wrong"); }
+  setTimeout(() => nextQ(), 350);
+}
+function nextQ(){
+  if(!PS) return;
+  PS.idx++; PS.answered=false; PS.picks=[]; PS.revealed=false; PS.judged=false;
+  tickTimer(true);
+  if(PS.idx >= PS.quiz.questions.length){ clearInterval(playTimer); }
+  render(true);
+}
+function prevQ(){
+  if(!PS || PS.idx===0) return;
+  PS.idx--; PS.answered=false; PS.picks=[]; PS.revealed=false; PS.judged=false;
+  tickTimer(true); render(true);
+}
+function plusTime(){ if(PS){ PS.timeLeft += 15; updateTimerChip(); toast("أُضيف 15 ثانية"); } }
+function togglePause(){ if(PS){ PS.paused = !PS.paused; render(true); } }
+function endQuiz(){
+  confirmDialog("إنهاء الاختبار؟", "ستظهر شاشة النتائج بالأسئلة التي تمت حتى الآن.", "إنهاء", () => {
+    if(PS) PS.idx = PS.quiz.questions.length;
+    clearInterval(playTimer); render(true);
+  });
+}
+function exitPlay(){
+  clearInterval(playTimer);
+  const id = PS ? PS.quiz.id : null;
+  PS = null;
+  location.hash = "#/library";
+}
+function viewResults(){
+  const q = PS.quiz;
+  const done = PS.correct + PS.wrong;
+  const pct = done ? Math.round(PS.correct/done*100) : 0;
+  sfx("applause"); confettiBurst();
+  return '<div class="play-wrap"><div class="result-hero">' +
+    '<div class="crown">' + icon("crown") + '</div>' +
+    '<h2>أحسنتم يا أبطال!</h2>' +
+    '<p>اكتمل «' + esc(q.name) + '» · أُجيب عن ' + fmtNum(done) + ' من ' + fmtNum(q.questions.length) + ' سؤالاً</p>' +
+    '<p style="font-size:2rem;margin-top:10px"><span style="color:var(--green)">' + fmtNum(PS.correct) + ' صحيحة</span> · <span style="color:var(--red)">' + fmtNum(PS.wrong) + ' خاطئة</span> · ' + fmtNum(pct) + '%</p>' +
+    '<div class="play-controls" style="margin-top:30px">' +
+      '<button class="btn big primary" onclick="replayQuiz()">' + icon("refresh") + ' إعادة اللعب</button>' +
+      '<button class="btn big violet" onclick="certFromResult()">' + icon("award") + ' شهادة بالنتيجة</button>' +
+      '<button class="btn big" onclick="exitPlay()">' + icon("library") + ' المكتبة</button>' +
+    '</div></div></div>';
+}
+function replayQuiz(){ const id = PS.quiz.id; PS=null; location.hash = "#/play/" + id; render(true); }
+function certFromResult(){
+  certState.exam = PS.quiz.name;
+  certState.score = PS.correct + " من " + (PS.correct+PS.wrong);
+  clearInterval(playTimer); PS = null;
+  location.hash = "#/certs";
+}
+/* ====== games ====== */
+const GAMES = [
+  {id:"wheel", title:"العجلة الدوّارة", icon:"wheel", grad:"var(--grad-teal)", desc:"اختيار طالب أو فريق بالحظ", noQuiz:true},
+  {id:"confidence", title:"تحدي الثقة", icon:"gauge", grad:"var(--grad-violet)", desc:"حدّد ثقتك قبل السؤال واربح بقدرها"},
+  {id:"daily-champion", title:"بطل التحدي اليومي", icon:"medal", grad:"var(--grad-blue)", desc:"5 أسئلة × 20 ثانية بلا خطأ"},
+  {id:"circle-connect", title:"الدوائر المتصلة", icon:"grid", grad:"var(--grad-blue)", desc:"اصنع خطاً من 3 دوائر بلون فريقك"},
+  {id:"tug", title:"شدّ الحبل", icon:"swords", grad:"var(--grad-pink)", desc:"كل إجابة صحيحة تشد الحبل"},
+  {id:"vault", title:"بنك الكنوز", icon:"gem", grad:"var(--grad-gold)", desc:"افتح الخزائن واجمع الجواهر"},
+  {id:"queen-yara", title:"مملكة التاج", icon:"crown", grad:"var(--grad-violet)", desc:"4 مستويات ملكية بالإجابات الصحيحة"},
+  {id:"champions-arena", title:"ساحة الأبطال", icon:"trophy", grad:"var(--grad-red)", desc:"مبارزة فريقين: 5 أسئلة لكل بطل"},
+  {id:"student-circles", title:"دوائر التقييم الفردي", icon:"users", grad:"var(--grad-gold)", desc:"لوحة دوائر لمتابعة مستوى كل طالب", noQuiz:true},
+  {id:"formula", title:"سباق الفورمولا", icon:"rocket", grad:"var(--grad-red)", desc:"نسخة ثنائية الأبعاد: كل إجابة تدفع سيارتك"},
+  {id:"castles", title:"حرب القلاع", icon:"castle", grad:"var(--grad-blue)", desc:"نسخة ثنائية الأبعاد: دمّر قلعة الخصم"},
+  {id:"random", title:"اختر لعبة عشوائية", icon:"gamepad", grad:"var(--grad-violet)", desc:"دع الحظ يختار لعبة لفصلك", random:true},
+];
+function viewGames(){
+  return shell(
+    '<div class="page-head"><h2>الألعاب</h2><p>اضغط على اللعبة لتبدأ مع الفصل — كلها تعمل بأسئلة مكتبتك</p></div>' +
+    '<div class="games-grid">' + GAMES.map(g =>
+      '<button class="gtile" style="background:' + g.grad + '" onclick="' + (g.random ? 'randomGame()' : 'location.hash=\'#/game/' + g.id + '\'') + '">' +
+      '<div class="ic">' + icon(g.icon) + '</div><h3>' + g.title + '</h3><small>' + g.desc + '</small></button>').join("") + '</div>'
+  , "games");
+}
+
+/* game state */
+let GS = null;
+function randomGame(){ const pool = GAMES.filter(g=>!g.random); location.hash = '#/game/' + pool[Math.floor(Math.random()*pool.length)].id; }
+function gameDef(gid){ return GAMES.find(g=>g.id===gid); }
+function viewGame(gid){
+  const g = gameDef(gid); if(!g){ location.hash="#/games"; return ""; }
+  if(!GS || GS.gid!==gid) GS = newGameState(gid);
+  if(GS.phase==="setup" && g.noQuiz){ GS.phase="play"; initGameData(gid); }
+  if(GS.phase==="setup") return gameSetup(g);
+  return gameScreen(g);
+}
+function newGameState(gid){
+  return { gid, phase:"setup", quizId:null, questions:[], qIdx:0, revealed:false,
+    turn:0, teams:[{name:"الفريق الأحمر",score:0,color:"#EF4444"},{name:"الفريق الأزرق",score:0,color:"#3B82F6"}],
+    data:{}, winner:null, timeLeft:20, timerOn:false };
+}
+function gameSetup(g){
+  const opts = quizzes.map(q=>'<option value="' + q.id + '">' + esc(q.name) + ' (' + q.questions.length + ')</option>').join("");
+  return shell(
+    '<div class="toolbar"><button class="btn ghost" onclick="location.hash=\'#/games\'">' + icon("back") + ' الألعاب</button></div>' +
+    '<div class="page-head"><h2>' + g.title + '</h2><p>' + g.desc + '</p></div>' +
+    '<div class="form-card" style="max-width:640px">' +
+      '<div class="field"><label>اختر الاختبار الذي تُسحب منه الأسئلة</label><select id="gs-quiz">' + opts + '</select></div>' +
+      '<div class="m-actions"><button class="btn big primary" onclick="startGame(\'' + g.id + '\')">' + icon("play") + ' ابدأ اللعبة</button></div>' +
+    '</div>'
+  , "games");
+}
+function startGame(gid){
+  const g = gameDef(gid);
+  const sel = document.getElementById("gs-quiz");
+  const q = sel ? quizzes.find(x=>x.id===sel.value) : null;
+  if(!g.noQuiz && (!q || !q.questions.length)){ toast("اختر اختباراً فيه أسئلة"); return; }
+  GS.questions = q ? q.questions.slice().sort(()=>Math.random()-.5) : [];
+  GS.qIdx = 0; GS.phase = "play";
+  initGameData(gid);
+  render(true);
+}
+function initGameData(gid){
+  const d = GS.data;
+  if(gid==="tug") d.rope = 0;
+  if(gid==="vault"){ d.vaults = [0,0,0,0,0,0]; d.round = 0; }
+  if(gid==="circle-connect"){ d.cells = Array(9).fill(-1); }
+  if(gid==="formula"){ d.cars = [0,0]; d.laps = 8; }
+  if(gid==="castles"){ d.hp = [5,5]; }
+  if(gid==="queen-yara"){ d.level = 0; d.progress = 0; }
+  if(gid==="champions-arena"){ d.round = 0; d.maxRounds = 5; }
+  if(gid==="confidence"){ d.conf = 1; }
+  if(gid==="daily-champion"){ d.round = 0; d.fails = 0; d.done = false; GS.timeLeft = 20; }
+  if(gid==="student-circles"){ d.levels = {}; d.n = 36; }
+  if(gid==="wheel"){ d.names = load("qtaj_wheel_names","الفريق 1\nالفريق 2\nالفريق 3\nالفريق 4"); d.spinning=false; d.result=null; }
+}
+function curQ(){ return GS.questions.length ? GS.questions[GS.qIdx % GS.questions.length] : null; }
+function advanceQ(){ GS.qIdx++; GS.revealed = false; }
+
+/* judge bar shared by quiz games */
+function judgeBar(){
+  const x = curQ();
+  if(!x) return '<div class="empty"><h3>لا توجد أسئلة</h3></div>';
+  const hasChoices = x.choices && x.choices.length >= 2;
+  let mid = "";
+  if(hasChoices){
+    mid = '<div class="opts">' + x.choices.map((c,j)=>'<div class="opt" style="cursor:default;min-height:90px;font-size:1.2rem"><span class="letter">' + LETTERS[j%LETTERS.length] + '</span><span>' + esc(c) + '</span></div>').join("") + '</div>';
+  }
+  return '<div class="form-card" style="margin-top:20px">' +
+    '<div style="text-align:center"><span class="qtype-badge">سؤال ' + fmtNum(GS.qIdx+1) + ' — ' + esc(QTYPES[x.type]||"سؤال") + '</span></div>' +
+    '<div class="qtext" style="font-size:1.6rem;padding:26px 22px">' + esc(x.question) + '</div>' + mid +
+    (GS.revealed
+      ? '<div class="answer-reveal" style="font-size:1.3rem">' + esc(x.type==="multi"?(x.answers||[]).join("، "):x.answer) + '</div>'
+      : '<div class="play-controls"><button class="btn primary" onclick="GS.revealed=true;render(true)">' + icon("eye") + ' إظهار الإجابة</button></div>') +
+    '<div class="judge-row" style="margin-top:16px">' +
+      '<button class="btn big green judge" onclick="gameJudge(true)">' + icon("check") + ' صح</button>' +
+      '<button class="btn big red judge" onclick="gameJudge(false)">' + icon("x") + ' خطأ</button>' +
+    '</div></div>';
+}
+function teamBoard(){
+  return '<div class="scoreboard">' + GS.teams.map((t,i) =>
+    '<div class="team' + (GS.turn===i?" turn":"") + '" style="border-top:4px solid ' + t.color + '">' +
+    '<h4>' + esc(t.name) + '</h4><div class="score" style="color:' + t.color + '">' + fmtNum(t.score) + '</div></div>').join("") + '</div>';
+}
+function gameShell(inner, g){
+  return shell(
+    '<div class="toolbar no-print"><button class="btn ghost" onclick="GS=null;location.hash=\'#/games\'">' + icon("back") + ' الألعاب</button>' +
+    '<div class="spacer"></div><span class="pill">' + icon(g.icon) + ' ' + g.title + '</span>' +
+    '<button class="btn sm" onclick="restartGame()">' + icon("refresh") + ' من جديد</button></div>' +
+    '<div class="game-stage">' + inner + '</div>'
+  , "games");
+}
+function restartGame(){ const gid = GS.gid; GS = newGameState(gid); const g = gameDef(gid); if(g.noQuiz){ GS.phase="play"; initGameData(gid); } render(true); }
+function winBanner(text){
+  return '<div class="answer-reveal" style="font-size:1.6rem;margin-bottom:18px">' + icon("trophy") + ' ' + esc(text) + '</div>';
+}
+
+function gameScreen(g){
+  const d = GS.data;
+  switch(g.id){
+    case "wheel": return gameShell(wheelHtml(), g);
+    case "student-circles": return gameShell(circlesHtml(), g);
+    case "tug": return gameShell(teamBoard() + tugHtml() + judgeBar(), g);
+    case "vault": return gameShell(teamBoard() + vaultHtml() + judgeBar(), g);
+    case "formula": return gameShell(formulaHtml() + judgeBar(), g);
+    case "castles": return gameShell(castlesHtml() + judgeBar(), g);
+    case "queen-yara": return gameShell(queenHtml() + judgeBar(), g);
+    case "champions-arena": return gameShell(teamBoard() + arenaHtml() + judgeBar(), g);
+    case "confidence": return gameShell(teamBoard() + confHtml() + judgeBar(), g);
+    case "daily-champion": return gameShell(champHtml() + judgeBar(), g);
+    case "circle-connect": return gameShell(teamBoard() + connectHtml() + judgeBar(), g);
+  }
+  return gameShell('<div class="empty"><h3>قريباً</h3></div>', g);
+}
+function gameJudge(ok){
+  const g = gameDef(GS.gid); const d = GS.data;
+  const me = GS.turn, other = 1-GS.turn;
+  sfx(ok?"correct":"wrong");
+  switch(GS.gid){
+    case "tug":
+      if(ok){ d.rope += me===0 ? 1 : -1; GS.teams[me].score++; }
+      if(d.rope>=4) GS.winner = GS.teams[0].name;
+      if(d.rope<=-4) GS.winner = GS.teams[1].name;
+      break;
+    case "vault":
+      if(ok && d.round < 6){ const gems = 1+Math.floor(Math.random()*3); d.vaults[d.round]=gems; GS.teams[me].score+=gems; d.round++; if(me===1 && d.round<6){} }
+      if(ok && me===1 || !ok && me===1){}
+      if(d.round>=6) GS.winner = GS.teams[0].score===GS.teams[1].score ? "تعادل!" : (GS.teams[0].score>GS.teams[1].score?GS.teams[0].name:GS.teams[1].name);
+      break;
+    case "formula":
+      if(ok){ d.cars[me]++; GS.teams[me].score++; if(d.cars[me]>=d.laps) GS.winner = GS.teams[me].name; }
+      break;
+    case "castles":
+      if(ok){ d.hp[other]--; GS.teams[me].score++; if(d.hp[other]<=0) GS.winner = GS.teams[me].name; }
+      break;
+    case "queen-yara":
+      if(ok){ d.progress++; GS.teams[0].score++; if(d.progress>=3){ d.progress=0; d.level++; if(d.level>=4){ GS.winner="وصل الفريق إلى العرش الملكي!"; sfx("applause"); confettiBurst(); } } }
+      break;
+    case "champions-arena":
+      if(ok) GS.teams[me].score++;
+      if(me===1) d.round++;
+      if(d.round>=d.maxRounds) GS.winner = GS.teams[0].score===GS.teams[1].score ? "تعادل!" : (GS.teams[0].score>GS.teams[1].score?GS.teams[0].name:GS.teams[1].name);
+      break;
+    case "confidence":
+      if(ok) GS.teams[me].score += d.conf; else GS.teams[me].score = Math.max(0, GS.teams[me].score - d.conf);
+      d.conf = 1;
+      break;
+    case "daily-champion":
+      if(ok){ GS.teams[0].score++; d.round++; } else { d.fails++; d.round++; }
+      if(d.round>=5){ d.done = true; if(d.fails===0){ GS.winner="درع بطل التحدي اليومي!"; sfx("applause"); confettiBurst(); } }
+      break;
+    case "circle-connect":
+      if(ok){ d.pendingClaim = true; }
+      break;
+  }
+  if(GS.gid!=="circle-connect" || !ok){ if(!GS.winner) GS.turn = 1-GS.turn; }
+  if(GS.gid==="circle-connect" && ok){ /* keep turn until claim */ }
+  advanceQ();
+  if(GS.winner){ sfx("applause"); confettiBurst(); }
+  render(true);
+}
+
+/* -- wheel -- */
+function wheelHtml(){
+  const d = GS.data;
+  const names = d.names.split("\n").map(s=>s.trim()).filter(Boolean);
+  return '<div class="form-card"><div class="field"><label>الأسماء (اسم في كل سطر)</label>' +
+    '<textarea onchange="GS.data.names=this.value;save(\'qtaj_wheel_names\',this.value);render(true)">' + esc(d.names) + '</textarea></div></div>' +
+    '<div style="text-align:center;margin:20px 0"><canvas id="wheel-cv" width="520" height="520" style="max-width:88vw"></canvas></div>' +
+    '<div class="play-controls">' +
+      (d.result ? '<div class="answer-reveal" style="width:100%">' + icon("star") + ' ' + esc(d.result) + '</div>' : "") +
+      '<button class="btn big primary" onclick="spinWheel()" ' + (d.spinning||names.length<2?"disabled":"") + '>' + icon("wheel") + ' دوّر العجلة</button>' +
+    '</div>';
+}
+function drawWheel(){
+  const cv = document.getElementById("wheel-cv"); if(!cv) return;
+  const d = GS.data;
+  const names = d.names.split("\n").map(s=>s.trim()).filter(Boolean);
+  const ctx = cv.getContext("2d"); const R = 250, cx=260, cy=260;
+  const colors = ["#F59E0B","#8B5CF6","#14B8A6","#EC4899","#3B82F6","#10B981","#F97316","#EF4444"];
+  const rot = d.rot || 0;
+  ctx.clearRect(0,0,520,520);
+  if(!names.length) return;
+  names.forEach((n,i) => {
+    const a0 = rot + i*2*Math.PI/names.length, a1 = rot + (i+1)*2*Math.PI/names.length;
+    ctx.beginPath(); ctx.moveTo(cx,cy); ctx.arc(cx,cy,R,a0,a1); ctx.closePath();
+    ctx.fillStyle = colors[i%colors.length]; ctx.fill();
+    ctx.save(); ctx.translate(cx,cy); ctx.rotate((a0+a1)/2);
+    ctx.fillStyle = "#fff"; ctx.font = "bold 26px 'Noto Kufi Arabic',sans-serif"; ctx.textAlign = "left";
+    ctx.fillText(n, 70, 8); ctx.restore();
+  });
+  ctx.beginPath(); ctx.arc(cx,cy,34,0,7); ctx.fillStyle = "#0B1026"; ctx.fill();
+  ctx.beginPath(); ctx.moveTo(cx+R+14,cy); ctx.lineTo(cx+R-16,cy-16); ctx.lineTo(cx+R-16,cy+16); ctx.closePath();
+  ctx.fillStyle = "#F59E0B"; ctx.fill();
+}
+function spinWheel(){
+  const d = GS.data;
+  const names = d.names.split("\n").map(s=>s.trim()).filter(Boolean);
+  if(names.length<2 || d.spinning) return;
+  d.spinning = true; d.result = null; sfx("spin");
+  const total = 6*Math.PI*2 + Math.random()*6.28;
+  const t0 = performance.now(), dur = 3600, start = d.rot||0;
+  (function anim(t){
+    const p = Math.min(1,(t-t0)/dur), ease = 1-Math.pow(1-p,3);
+    d.rot = start + total*ease;
+    drawWheel();
+    if(p<1) requestAnimationFrame(anim);
+    else{
+      d.spinning = false;
+      const names2 = names;
+      const ptr = (-d.rot % (2*Math.PI) + 2*Math.PI) % (2*Math.PI);
+      const idx = Math.floor(ptr / (2*Math.PI/names2.length)) % names2.length;
+      d.result = names2[idx];
+      sfx("applause");
+      render(true);
+    }
+  })(t0);
+}
+
+/* -- student circles -- */
+const CIRC_COLORS = ["#3A4472","#CD7F32","#C0C0C0","#F59E0B"];
+const CIRC_LABELS = ["لم يُقيّم","برونزي","فضي","ذهبي"];
+function circlesHtml(){
+  const d = GS.data;
+  return '<div class="form-card"><h3 style="justify-content:center">' + icon("users") + ' اضغط دائرة الطالب لترقيته: ' + CIRC_LABELS.map((l,i)=>'<span class="tag" style="background:' + CIRC_COLORS[i] + ';color:#fff">' + l + '</span>').join(" ") + '</h3>' +
+    '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:12px;margin-top:16px">' +
+    Array.from({length:d.n}, (_,i) => {
+      const lv = d.levels[i]||0;
+      return '<button onclick="bumpCircle(' + i + ')" style="aspect-ratio:1;border-radius:50%;background:' + CIRC_COLORS[lv] + ';color:#fff;font-size:1.5rem;font-weight:900;border:3px solid rgba(255,255,255,.25)">' + fmtNum(i+1) + '</button>';
+    }).join("") + '</div></div>';
+}
+function bumpCircle(i){
+  const d = GS.data;
+  d.levels[i] = ((d.levels[i]||0)+1) % 4;
+  if(d.levels[i]===3) sfx("correct"); else sfx("click");
+  render(true);
+}
+
+/* -- tug -- */
+function tugHtml(){
+  const d = GS.data;
+  const pos = 50 + d.rope*10; /* 10%..90% */
+  let inner = '<div class="form-card" style="padding:34px 26px">' +
+    '<div style="position:relative;height:70px;background:var(--bg2);border-radius:18px;border:1px solid var(--line)">' +
+    '<div style="position:absolute;top:0;bottom:0;right:50%;width:3px;background:var(--gold)"></div>' +
+    '<div style="position:absolute;top:8px;bottom:8px;right:' + (100-pos) + '%;transform:translateX(50%);width:56px;background:var(--grad-pink);border-radius:14px;display:grid;place-items:center;color:#fff">' + icon("swords") + '</div>' +
+    '</div>' +
+    '<div style="display:flex;justify-content:space-between;margin-top:10px;color:var(--muted)"><span>' + esc(GS.teams[1].name) + ' ◀</span><span>▶ ' + esc(GS.teams[0].name) + '</span></div></div>';
+  if(GS.winner) inner = winBanner("الفائز: " + GS.winner) + inner;
+  return inner;
+}
+
+/* -- vault -- */
+function vaultHtml(){
+  const d = GS.data;
+  let inner = '<div class="games-grid" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">' +
+    d.vaults.map((v,i) =>
+      '<div class="gtile" style="min-height:130px;background:' + (v? "var(--grad-gold)" : "var(--card2)") + ';border:1px solid var(--line)">' +
+      '<div class="ic">' + icon(v?"gem":"lock") + '</div><h3>' + (v? fmtNum(v) + " جوهرة" : "خزنة " + fmtNum(i+1)) + '</h3></div>').join("") + '</div>';
+  if(GS.winner) inner = winBanner(GS.winner==="تعادل!" ? "تعادل الفريقان!" : "الفائز: " + GS.winner) + inner;
+  return inner;
+}
+
+/* -- formula -- */
+function formulaHtml(){
+  const d = GS.data;
+  const track = (i) => '<div style="display:flex;align-items:center;gap:6px;margin:14px 0">' +
+    Array.from({length:d.laps}, (_,k) =>
+      '<div style="flex:1;height:44px;border-radius:10px;background:' + (k < d.cars[i] ? GS.teams[i].color : "var(--bg2)") + ';border:1px solid var(--line);display:grid;place-items:center;color:#fff">' + (k===d.cars[i]-1 ? "🏎️" : "") + '</div>').join("") + '</div>';
+  let inner = '<div class="form-card"><h3>' + icon("rocket") + ' أول من يكمل ' + fmtNum(d.laps) + ' مراحل يفوز</h3>' +
+    '<div style="color:' + GS.teams[0].color + ';font-weight:800">' + esc(GS.teams[0].name) + '</div>' + track(0) +
+    '<div style="color:' + GS.teams[1].color + ';font-weight:800">' + esc(GS.teams[1].name) + '</div>' + track(1) + '</div>';
+  if(GS.winner) inner = winBanner("الفائز: " + GS.winner) + inner;
+  return inner;
+}
+
+/* -- castles -- */
+function castlesHtml(){
+  const d = GS.data;
+  const castle = (i) => '<div class="team" style="border-top:4px solid ' + GS.teams[i].color + ';min-width:240px">' +
+    '<div style="font-size:3rem">' + icon("castle") + '</div><h4>' + esc(GS.teams[i].name) + '</h4>' +
+    '<div style="display:flex;gap:6px;justify-content:center;margin-top:8px">' +
+    Array.from({length:5}, (_,k)=>'<div style="width:26px;height:26px;border-radius:7px;background:' + (k<d.hp[i]?"var(--green)":"var(--red)") + '"></div>').join("") +
+    '</div></div>';
+  let inner = '<div class="scoreboard">' + castle(0) + '<div style="align-self:center;font-size:2rem">⚔️</div>' + castle(1) + '</div>';
+  if(GS.winner) inner = winBanner("الفائز: " + GS.winner) + inner;
+  return inner;
+}
+
+/* -- queen yara -- */
+const ROYAL_LEVELS = ["المستوى البرونزي","المستوى الفضي","المستوى الذهبي","العرش الملكي"];
+function queenHtml(){
+  const d = GS.data;
+  let inner = '<div class="form-card" style="text-align:center;padding:40px">' +
+    '<div class="crown" style="width:90px;height:90px;border-radius:26px;background:var(--grad-gold);display:grid;place-items:center;margin:0 auto 16px">' + icon("crown") + '</div>' +
+    '<h3 style="font-size:1.6rem">' + ROYAL_LEVELS[Math.min(d.level,3)] + '</h3>' +
+    '<p style="color:var(--muted)">3 إجابات صحيحة للترقي للمستوى التالي</p>' +
+    '<div class="progress" style="max-width:480px;margin:16px auto"><i style="width:' + (d.progress/3*100) + '%"></i></div>' +
+    '<div class="chips" style="justify-content:center">' + ROYAL_LEVELS.map((l,i)=>'<span class="chip' + (i<=d.level?" active":"") + '">' + l + '</span>').join("") + '</div></div>';
+  if(GS.winner) inner = winBanner(GS.winner) + inner;
+  return inner;
+}
+
+/* -- champions arena -- */
+function arenaHtml(){
+  const d = GS.data;
+  let inner = '<div class="form-card" style="text-align:center"><h3>' + icon("trophy") + ' الجولة ' + fmtNum(Math.min(d.round+1,d.maxRounds)) + ' من ' + fmtNum(d.maxRounds) + '</h3>' +
+    '<p style="color:var(--muted)">الدور على: <b style="color:' + GS.teams[GS.turn].color + '">' + esc(GS.teams[GS.turn].name) + '</b></p></div>';
+  if(GS.winner) inner = winBanner(GS.winner==="تعادل!" ? "تعادل الأبطال!" : "بطل الساحة: " + GS.winner) + inner;
+  return inner;
+}
+
+/* -- confidence -- */
+function confHtml(){
+  const d = GS.data;
+  return '<div class="form-card" style="text-align:center"><h3>' + icon("gauge") + ' درجة الثقة قبل السؤال (تُضاف أو تُخصم)</h3>' +
+    '<div class="seg" style="justify-content:center;margin-top:12px">' +
+    [1,2,3].map(v => '<button class="' + (d.conf===v?"active":"") + '" onclick="GS.data.conf=' + v + ';render(true)">×' + fmtNum(v) + '</button>').join("") + '</div></div>';
+}
+
+/* -- daily champion -- */
+function champHtml(){
+  const d = GS.data;
+  let inner = '<div class="form-card" style="text-align:center;padding:34px">' +
+    '<div style="width:80px;height:80px;border-radius:22px;background:var(--grad-blue);display:grid;place-items:center;margin:0 auto 14px;color:#fff">' + icon("medal") + '</div>' +
+    '<h3>السؤال ' + fmtNum(Math.min(d.round+1,5)) + ' من 5 — بلا أخطاء تنال الدرع</h3>' +
+    '<div class="chips" style="justify-content:center;margin-top:10px">' +
+    Array.from({length:5},(_,k)=>'<span class="chip' + (k<d.round?" active":"") + '">' + fmtNum(k+1) + '</span>').join("") + '</div>' +
+    (d.fails ? '<p style="color:var(--red);margin-top:8px">أخطاء: ' + fmtNum(d.fails) + '</p>' : "") + '</div>';
+  if(d.done) inner = (d.fails===0 ? winBanner("أنجز التحدي بلا أخطاء — بطل اليوم!") : '<div class="danger-strip" style="text-align:center">انتهى التحدي بـ ' + fmtNum(d.fails) + ' خطأ — حاول غداً!</div>') + inner;
+  return inner;
+}
+
+/* -- circle connect -- */
+function connectHtml(){
+  const d = GS.data;
+  const lines = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  let inner = '<div style="max-width:520px;margin:0 auto">' +
+    '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px">' +
+    d.cells.map((c,i) =>
+      '<button onclick="claimCell(' + i + ')" style="aspect-ratio:1;border-radius:50%;border:4px solid ' + (c<0?"var(--line)":GS.teams[c].color) + ';background:' + (c<0?"var(--card)":GS.teams[c].color) + ';font-size:1.4rem;color:#fff;display:grid;place-items:center">' + (c<0?"":icon("check")) + '</button>').join("") +
+    '</div>' +
+    (d.pendingClaim ? '<p style="text-align:center;margin-top:14px;color:var(--gold);font-weight:700">إجابة صحيحة! اختر دائرة يا ' + esc(GS.teams[GS.turn].name) + '</p>' : "") +
+    '</div>';
+  if(GS.winner) inner = winBanner("الفائز: " + GS.winner) + inner;
+  return inner;
+}
+function claimCell(i){
+  const d = GS.data;
+  if(d.cells[i]>=0 || !d.pendingClaim) return;
+  d.cells[i] = GS.turn; d.pendingClaim = false; sfx("correct");
+  const lines = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  for(const L of lines) if(L.every(k=>d.cells[k]===GS.turn)){ GS.winner = GS.teams[GS.turn].name; sfx("applause"); confettiBurst(); }
+  GS.turn = 1-GS.turn;
+  if(!GS.winner && d.cells.every(c=>c>=0)) GS.winner = "تعادل!";
+  render(true);
+}
+/* ====== router ====== */
+function render(keepScroll){
+  const y = keepScroll ? window.scrollY : 0;
+  const hash = location.hash || "#/";
+  const app = document.getElementById("app");
+  let html = "";
+  if(hash.startsWith("#/play/")){ html = viewPlay(hash.slice(7)); }
+  else if(hash.startsWith("#/edit/")){ html = viewEdit(hash.slice(7)); }
+  else if(hash.startsWith("#/game/")){ html = viewGame(hash.slice(7)); }
+  else if(hash==="#/library"){ html = viewLibrary(); }
+  else if(hash==="#/new"){ html = viewNew(); }
+  else if(hash==="#/games"){ html = viewGames(); }
+  else if(hash==="#/monthly"){ html = viewMonthly(); }
+  else if(hash==="#/certs"){ html = viewCerts(); }
+  else if(hash==="#/settings"){ html = viewSettings(); }
+  else if(hash==="#/trash"){ html = viewTrash(); }
+  else { html = viewHome(); }
+  app.innerHTML = html;
+  window.scrollTo(0, y);
+  /* post-render hooks */
+  if(hash === "#/game/wheel" && GS && GS.gid==="wheel") drawWheel();
+}
+window.addEventListener("hashchange", () => {
+  if(!(location.hash||"").startsWith("#/play/")) clearInterval(playTimer);
+  render();
+});
+
+/* gated write actions: management functions pass through requireTeacher */
+const _origDelete = deleteQuiz;
+deleteQuiz = function(id){ requireTeacher(() => _origDelete(id)); };
+
+applySettings();
+render();
+</script>
+</body>
+</html>
